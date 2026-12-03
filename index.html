@@ -356,7 +356,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .wcard::before{content:"";position:absolute;inset:0 0 auto 0;height:8px;background:var(--wc,var(--acc))}
 .wcard h3{font:400 15px var(--disp);padding-top:6px}
 
-/* ---------- Adjoint IA ---------- */
+/* ---------- FINZORA ---------- */
 .chat{display:flex;flex-direction:column;gap:12px}
 .msgs{display:flex;flex-direction:column;gap:12px;min-height:260px;max-height:54vh;overflow-y:auto;padding:4px}
 .msg{max-width:min(660px,94%);padding:12px 14px;border-radius:18px;overflow-wrap:anywhere;border:2.5px solid var(--sh);animation:pop .3s both}
@@ -1121,7 +1121,7 @@ CP.QUESTS=[
  {id:'ent',k:'ent',t:'Valide 2 écritures',goal:2,xp:25},
  {id:'bank',k:'bank',t:'Rapproche 2 opérations bancaires',goal:2,xp:25},
  {id:'cli',k:'cli',t:'Ajoute un client',goal:1,xp:20},
- {id:'ai',k:'ai',t:'Pose une question à l’Adjoint IA',goal:1,xp:15}
+ {id:'ai',k:'ai',t:'Pose une question à FINZORA',goal:1,xp:15}
 ];
 function dayCheck(){var s=CP.S,t=CP.today();if(s.day!==t){s.day=t;s.q={}}}
 CP.level=function(){return Math.floor(CP.S.xp.total/100)+1};
@@ -1559,7 +1559,7 @@ CP.NAV=[
  {id:'reports',l:'Rapports',k:'報告',i:'chart'},
  {id:'momo',l:'Mobile Money',k:'携帯',i:'phone',b:'NEW'},
  {id:'suppliers',l:'Fournisseurs',k:'仕入先',i:'truck'},
- {id:'ai',l:'Adjoint IA',k:'AI',i:'spark',b:'IA'}
+ {id:'ai',l:'FINZORA',k:'AI',i:'spark',b:'IA'}
 ];
 var ALL=CP.NAV.map(function(n){return n.id});
 CP.ROLES=['Gérant / Admin','Comptable','Caissier / Vendeur'];
@@ -1987,14 +1987,14 @@ CP.syncState=function(s){
  var off=window.navigator&&navigator.onLine===false;
  if(s==='saving'){c.className='sync busy';c.innerHTML=ic('refresh',14)+'<span>'+esc(t('Enregistrement…'))+'</span>';return}
  c.className='sync'+(off?' off':'');
- c.innerHTML=ic(off?'alert':'check',14)+'<span>'+esc(t(off?'Hors ligne · conservé ici':'Enregistré'))+'</span>';
+ c.innerHTML=ic(off?'alert':'check',14)+'<span>'+esc(t(off?'Hors ligne – Sauvegarde locale active':'En ligne'))+'</span>';
  c.title=t(off?'Tes données sont conservées sur cet appareil.':'Toutes les modifications sont enregistrées sur cet appareil.');
 };
 CP.syncHtml=function(){return '<span class="sync" id="syncChip" role="status"></span>'};
 function netBar(on){
  var b=$('#netbar');if(!b){b=document.createElement('div');b.id='netbar';b.className='netbar';b.setAttribute('role','status');document.body.appendChild(b)}
  b.className='netbar show'+(on?' ok':'');
- b.textContent=t(on?'Connexion rétablie.':'Hors ligne : tes écritures sont conservées sur cet appareil.');
+ b.textContent=t(on?'Connexion rétablie.':'Hors ligne – Sauvegarde locale active');
  clearTimeout(b._t);if(on)b._t=setTimeout(function(){b.className='netbar'},3000);
  CP.syncState('saved');
 }
@@ -2164,7 +2164,7 @@ V.dashboard=function(){
  var S=CP.S,k=CP.kpi(),g=S.settings.game,open=CP.QUESTS.filter(function(q){return(S.q[q.id]||0)<q.goal}).length,h='';
  h+='<section class="welcome"><div><h1 class="hello">'+esc(t('Bon retour,'))+' <span>'+esc(S.settings.name)+'</span></h1><p class="sub">'+esc(g?tf('{0} mission(s) t’attendent aujourd’hui. Chaque action te rapporte de l’XP.',open):t('Voici la situation de ton entreprise aujourd’hui.'))+'</p></div><div class="actions">'
   +CP.btn('Créer une facture','sales.new',{k:'primary',i:'receipt'})+CP.btn('Ajouter une dépense','exp.new',{i:'scan'})+CP.btn('Importer un relevé','bank.import',{i:'upload'})
-  +'<button class="btn" data-go="ai">'+ic('spark',18)+esc(t('Parler à l’Adjoint IA'))+'</button></div></section>';
+  +'<button class="btn" data-go="ai">'+ic('spark',18)+esc(t('Parler à FINZORA'))+'</button></div></section>';
  h+=CP.firstSteps();
  h+='<div class="tiles">'
   +'<div class="tile cash"><div class="tr"><span class="ico">'+ic('bank',18)+'</span>'+esc(t('Trésorerie disponible'))+'</div><div class="val">'+CP.mEl(k.treas)+'</div><div class="delta">'+esc(t('Portefeuilles professionnels'))+'</div></div>'
@@ -2211,7 +2211,7 @@ function dues(){
 function recos(){
  var n=CP.S.inv.filter(function(i){return CP.invSt(i)==='late'}).length,td=CP.S.bank.filter(function(b){return b.st==='todo'}).length;
  function r(ti,p,b,act,go){return '<div class="reco"><b>'+esc(ti)+'</b><p>'+esc(p)+'</p><button class="btn sm primary" '+(act?'data-act="'+act+'"':'data-go="'+go+'"')+'>'+esc(t(b))+'</button></div>'}
- return CP.card('Recommandations de l’Adjoint IA','<div class="recos">'
+ return CP.card('Recommandations de FINZORA','<div class="recos">'
   +r(tf('Relancer {0} clients',n),t('Des factures ont dépassé leur échéance. Je peux enregistrer une relance pour chacune.'),'Préparer les relances','sales.remindAll')
   +r(tf('Rapprocher {0} opérations',td),t('Des mouvements bancaires correspondent à des factures ouvertes.'),'Lancer le rapprochement','bank.auto')
   +r(t('Anticiper la TVA'),tf('Avec {0} à payer, ta trésorerie reste confortable.',CP.money(CP.vat().due)),'Voir le détail',null,'tax')+'</div>');
@@ -2869,7 +2869,7 @@ V.reports=function(){
  return h;
 };
 
-/* ---------- Adjoint IA ---------- */
+/* ---------- FINZORA ---------- */
 CP.anoms=function(){
  var S=CP.S,o=[];
  S.entries.forEach(function(e){if(e.d!==e.c)o.push(tf('Écriture {0} déséquilibrée (écart de {1})',e.id,CP.money(Math.abs(e.d-e.c))))});
@@ -2920,7 +2920,7 @@ CP.ask=function(q){
 };
 V.ai=function(){
  var S=CP.S,an=CP.anoms().length,late=S.inv.filter(function(i){return CP.invSt(i)==='late'}).length,tdo=S.bank.filter(function(b){return b.st==='todo'}).length;
- var h=CP.head('ai','Pose une question en langage naturel. L’Adjoint IA lit tes données du moment : factures, banque, stocks, projets.','');
+ var h=CP.head('ai','Pose une question en langage naturel. L’FINZORA lit tes données du moment : factures, banque, stocks, projets.','');
  h+='<div class="tiles">'+CP.tile('alert','c','Anomalies détectées','<span>'+an+'</span>')+CP.tile('send','w','Factures à relancer','<span>'+late+'</span>')+CP.tile('bank','','Opérations à classer','<span>'+tdo+'</span>')+CP.tile('cal','v','Échéances proches','<span>'+CP.alerts().filter(function(a){return a.go==='tax'}).length+'</span>')+'</div>';
  var c=CP.U.chat&&CP.U.chat.length?CP.U.chat:[{r:'ai',h:'<p>'+esc(tf('Salut {0} ! Je peux répondre à tes questions sur la compta, résumer ta situation, repérer les anomalies et préparer des relances.',S.settings.name))+'</p>'}];
  h+='<section class="card"><div class="chat"><div class="msgs" id="msgs" aria-live="polite">'+c.map(function(x){return '<div class="msg '+x.r+'">'+x.h+'</div>'}).join('')+'</div><div class="sugg">'+SUGG.map(function(q){return '<button data-q="'+esc(q)+'">'+esc(t(q))+'</button>'}).join('')+'</div><form class="askform" id="askForm"><input class="inp" id="askInput" type="text" placeholder="'+esc(t('Pose ta question…'))+'" aria-label="'+esc(t('Pose ta question…'))+'" autocomplete="off"><button class="btn primary" type="submit">'+ic('send',18)+esc(t('Envoyer'))+'</button></form></div></section>';
@@ -5199,12 +5199,17 @@ CP.syncState=function(){ss.apply(this,arguments);var c=$('#syncChip');if(!c||!us
 /* ---------- ouverture de session ---------- */
 async function openSession(session){
  var au=session.user,uid=au.id,email=String(au.email||'').toLowerCase(),db=I().db(),joined=0,i;
+ var lu0=db.users.filter(function(x){return x.id===uid})[0];
+ function offlineIn(){if(lu0&&lu0.ws&&lu0.ws.length){I().enter(lu0,true);return true}return false}
+ if(navigator.onLine===false&&offlineIn())return;
  try{
   var inv=await sb.from('invitations').select('id').eq('status','pending').eq('email',email);
   for(i=0;i<(inv.data||[]).length;i++){var r=await sb.rpc('accept_invitation',{inv:inv.data[i].id});if(!r.error)joined++}
  }catch(e){}
  var pr=(await sb.from('profiles').select('name,photo,settings').eq('id',uid).maybeSingle()).data||{};
- var wsr=(await sb.from('workspaces').select('id,name,kind,demo,owner_id,rev,created_at')).data||[];
+ var wsq=await sb.from('workspaces').select('id,name,kind,demo,owner_id,rev,created_at');
+ if(wsq.error&&offlineIn())return;
+ var wsr=wsq.data||[];
  var mem=(await sb.from('members').select('workspace_id,role').eq('user_id',uid)).data||[],role={};
  mem.forEach(function(m){role[m.workspace_id]=m.role});
  var meta=au.user_metadata||{},u=db.users.filter(function(x){return x.id===uid})[0];
@@ -5233,7 +5238,7 @@ async function pullIfNeeded(u,w){
 /* ---------- écriture des dossiers ---------- */
 var dirty={},pushing={},pT,Q=Promise.resolve();
 function enq(fn){var p=Q.then(fn);Q=p.catch(function(){});return p}
-C.touch=function(){var u=user(),w=CP.U.ws;if(!u||!w)return;dirty[w.id]=true;state('pending');clearTimeout(pT);pT=setTimeout(function(){C.pushNow()},2500)};
+C.touch=function(){var u=user(),w=CP.U.ws;if(!u||!w)return;dirty[w.id]=true;try{localStorage.setItem('cp-dirty-'+w.id,'1')}catch(e){}if(navigator.onLine===false){state('pending');return}state('pending');clearTimeout(pT);pT=setTimeout(function(){C.pushNow()},2500)};
 C.pushNow=function(){
  clearTimeout(pT);var u=user(),w=CP.U.ws;if(!u||!w||!dirty[w.id])return Q;
  var str=JSON.stringify(CP.S);return enq(function(){return pushWs(u,w,str)});
@@ -5242,7 +5247,7 @@ var f1=CP.flush;CP.flush=function(){try{if(user()&&CP.U.ws&&dirty[CP.U.ws.id])C.
 var roWarn=false;
 async function pushWs(u,w,str){
  var sy=u.sync[w.id]=u.sync[w.id]||{},h=fnv(str);
- if(sy.rev!=null&&sy.h===h){dirty[w.id]=false;state('synced');return}
+ if(sy.rev!=null&&sy.h===h){dirty[w.id]=false;try{localStorage.removeItem('cp-dirty-'+w.id)}catch(e){}state('synced');return}
  pushing[w.id]=true;
  try{
   var data=JSON.parse(str),name=(data.company&&data.company.name)||w.name,r;
@@ -5255,7 +5260,7 @@ async function pushWs(u,w,str){
    if(!r.data||!r.data.length){await conflict(u,w,str);return}
    sy.rev=sy.rev+1;
   }
-  sy.h=h;dirty[w.id]=false;I().sv();
+  sy.h=h;dirty[w.id]=false;try{localStorage.removeItem('cp-dirty-'+w.id)}catch(e){}I().sv();
   state(Object.keys(dirty).some(function(k){return dirty[k]})?'pending':'synced');
  }catch(e){
   if(e&&/role_forbidden|fne_locked/.test(String(e.message||''))){
@@ -5292,8 +5297,15 @@ async function pullReload(u,w){
  var s=JSON.stringify(r.data.data);wr(wk(w.id),s);sy.rev=r.data.rev;sy.h=fnv(s);I().sv();
  if(CP.U.ws&&CP.U.ws.id===w.id){CP.U.ws=null;A.open(w.id);CP.toast(t('Mis à jour par un collaborateur.'),'info')}
 }
+function resync(){
+ var u=user(),w=CP.U.ws;if(!u||!w||navigator.onLine===false)return;
+ var flag=false;try{flag=localStorage.getItem('cp-dirty-'+w.id)==='1'}catch(e){}
+ if(flag||dirty[w.id]){dirty[w.id]=true;C.pushNow()}
+}
+C.resync=resync;
+window.addEventListener('online',function(){setTimeout(resync,600)});
 var open0=A.open;
-A.open=function(id){var r=open0.apply(this,arguments);try{watch(CP.U.ws);teamSync()}catch(e){}return r};
+A.open=function(id){var r=open0.apply(this,arguments);try{watch(CP.U.ws);teamSync()}catch(e){}setTimeout(resync,2500);return r};
 window.addEventListener('focus',function(){var u=user(),w=CP.U.ws;if(u&&w&&!dirty[w.id])pullReload(u,w)});
 /* ---------- profil ---------- */
 var lastProf='',pfT;
@@ -5387,7 +5399,8 @@ document.addEventListener('submit',async function(e){
 /* ---------- amorçage ---------- */
 A.boot=async function(){
  I().show('in');
- var s=(await sb.auth.getSession()).data.session;
+ var s=null,ge=null;try{var gs=await sb.auth.getSession();s=gs.data&&gs.data.session;ge=gs.error}catch(e){ge=e}
+ if(!s&&(navigator.onLine===false||ge)){var ou=A.user&&A.user();if(ou&&ou.sb&&ou.ws&&ou.ws.length){I().enter(ou,true);return true}}
  if(s){if(NEEDPW){I().mode('sbreset');return false}try{await openSession(s)}catch(e){I().mode('in')}return true}
  return false;
 };
@@ -5543,7 +5556,7 @@ var E={
 "Bon retour,":"Welcome back,","Voici la situation de ton entreprise aujourd’hui.":"Here is your company’s situation today.","Style":"Style","Frais":"Fresh","Forêt":"Forest","Néon":"Neon","+10 {0} en stock":"+10 {0} in stock","12 mois":"12 months","15 jours":"15 days","30 jours":"30 days","45 jours":"45 days","60 jours":"60 days","7 jours":"7 days","90 jours":"90 days",
 "Absence exceptionnelle":"Special leave","Absences et congés":"Absences & leave","Absents aujourd’hui":"Away today","Accepter":"Accept","Accepté":"Accepted","Accueil":"Home",
 "Accès de Aïcha Traoré":"Access for Aïcha Traoré","Accès de {0}":"Access for {0}","Accès désactivés":"Access disabled","Achat de fournitures de bureau":"Office supplies purchase","Achats":"Purchases","Achats & Stocks":"Purchases & Stock",
-"Acompte d’impôt sur les bénéfices":"Corporate income tax installment","Actif":"Assets","Actifs":"Active","Actions rapides":"Quick actions","Adjoint IA":"AI Assistant","Administrateur":"Administrator","Afficher les montants":"Show amounts",
+"Acompte d’impôt sur les bénéfices":"Corporate income tax installment","Actif":"Assets","Actifs":"Active","Actions rapides":"Quick actions","FINZORA":"FINZORA","Administrateur":"Administrator","Afficher les montants":"Show amounts",
 "Ajoute un client":"Add a client","Ajouter un client":"Add a client","Ajouter un employé":"Add an employee","Ajouter un portefeuille":"Add a wallet","Ajouter une dépense":"Add an expense","Alertes importantes":"Important alerts",
 "Animations, trames et confettis":"Animations, halftones and confetti","Annuel":"Annual","Annuler":"Cancel","Anomalies détectées":"Anomalies detected","Anticiper la TVA":"Plan ahead for VAT","Apparence":"Appearance",
 "Application de livraison":"Delivery app","Apprenti·e":"Apprentice","Approuver":"Approve","Approuvée":"Approved","Approuvées":"Approved","Après une période d’inactivité":"After a period of inactivity","Archiver":"Archive","Archivée":"Archived",
@@ -5572,9 +5585,9 @@ var E={
 "Manager":"Manager","Marge":"Margin","Marge %#":"Margin %#","Marge de {0} %":"Margin of {0}%","Marge moyenne":"Average margin","Marketing":"Marketing","Marquer payée":"Mark as paid","Masse salariale":"Payroll total","Meilleur client":"Top client","Membres":"Members","Membres de l’équipe":"Team members","Menu":"Menu","Mes Portefeuilles":"My Wallets","Mettre à jour l’avancement":"Update progress","Mission accomplie : ":"Mission complete: ","Missions du jour":"Daily missions","Missions et XP":"Missions & XP","Mobile Money pro":"Business Mobile Money","Modifier le rôle et les accès":"Edit role and access","Modifier primes et retenues":"Edit bonuses and deductions","Modules":"Modules","Modules accessibles":"Accessible modules","Mois":"Month","Montant":"Amount","Montant TTC":"Amount incl. tax","Montant dû":"Amount due","Montant hors taxes":"Amount excl. tax","Montre-moi les opérations inhabituelles.":"Show me the unusual transactions.","Mouvements bancaires":"Bank movements","Mouvements récents":"Recent movements","Mélange":"Mix",
 "Net":"Net","Ninja des chiffres":"Number Ninja","Niv. {0}":"Lv. {0}","Niv. {0} · {1}":"Lv. {0} · {1}","Niveau {0} atteint : {1} !":"Level {0} reached: {1}!","Niveaux, séries et missions du jour":"Levels, streaks and daily missions","Nom":"Name","Nom affiché":"Display name","Nom du client":"Client name","Nom du projet":"Project name","Note":"Note","Note approuvée : {0}":"Report approved: {0}","Note de frais NF-0208 – Fatou Diallo":"Expense report NF-0208 – Fatou Diallo","Note de frais NF-0211 – Fatou Diallo":"Expense report NF-0211 – Fatou Diallo","Note refusée : {0}":"Report declined: {0}","Note soumise : {0}":"Report submitted: {0}","Notes de Frais":"Expense Reports","Notes de frais":"Expense reports","Notifications":"Notifications","Nouveau client":"New client","Nouveau devis":"New quote","Nouveau produit":"New product","Nouvelle facture":"New invoice","Nouvelle note de frais":"New expense report","Nouvelle écriture":"New entry","N°":"No.",
 "Opération conservée : elle reste à rapprocher":"Transaction kept: it stays to be reconciled","Opération rapprochée":"Transaction reconciled","Opérations diverses":"Miscellaneous","Opérations à classer":"Transactions to categorize","Ordre":"Order","Ordre de fabrication":"Work order","Ordre {0} terminé : {1} unités ajoutées au stock":"Order {0} done: {1} units added to stock","Ordres de fabrication":"Work orders","Ordres de fabrication, coût de revient et pertes. Les stocks se mettent à jour quand un ordre est terminé.":"Work orders, cost price and losses. Stock updates when an order is finished.","Ordres en cours":"Open work orders","Ouvert":"Open","Ouvrir":"Open","Ouvrir le bilan":"Open the balance sheet","Ouvrir le menu":"Open menu","Ouvrir les stocks":"Open stock","Où part l’argent ?":"Where does the money go?",
-"Paie : le {0}":"Payroll: {0}","Paie de Aïcha Traoré":"Payroll for Aïcha Traoré","Paie de {0}":"Payroll for {0}","Paie du mois":"Monthly payroll","Paiement de {0} enregistré : {1}":"Payment of {0} recorded: {1}","Parler à l’Adjoint IA":"Talk to the AI Assistant","Passer à l’étape suivante":"Go to next step","Passif":"Liabilities","Payée":"Paid","Payées":"Paid","Pense à passer commande":"Remember to reorder","Personnel":"Personal","Pertes":"Losses","Pertes estimées (%)":"Estimated losses (%)","Pertes moyennes":"Average losses","Petits bips à chaque action":"Little beeps on every action","Portefeuille":"Wallet","Portefeuilles professionnels":"Business wallets","Pose ta question…":"Ask your question…","Pose une question en langage naturel. L’Adjoint IA lit tes données du moment : factures, banque, stocks, projets.":"Ask in plain language. The AI Assistant reads your current data: invoices, bank, stock, projects.","Pose une question à l’Adjoint IA":"Ask the AI Assistant a question","Poste":"Position","Prends un reçu en photo, remplis la note, puis envoie-la en validation.":"Snap a receipt, fill in the report, then send it for approval.","Primes":"Bonuses","Prix":"Price","Prix de vente":"Selling price","Prochaines échéances":"Upcoming deadlines","Production":"Production","Produit":"Product","Produits":"Products","Professionnel":"Business","Profil et données":"Profile & data","Projet":"Project","Projet « {0} » en dépassement de budget":"Project “{0}” over budget","Projets":"Projects","Projets actifs":"Active projects","Préparer":"Prepare","Préparer la déclaration":"Prepare the return","Préparer les relances":"Prepare reminders","Prévu":"Planned","Prête":"Ready","Période":"Period","Période du graphique":"Chart period",
+"Paie : le {0}":"Payroll: {0}","Paie de Aïcha Traoré":"Payroll for Aïcha Traoré","Paie de {0}":"Payroll for {0}","Paie du mois":"Monthly payroll","Paiement de {0} enregistré : {1}":"Payment of {0} recorded: {1}","Parler à FINZORA":"Talk to FINZORA","Passer à l’étape suivante":"Go to next step","Passif":"Liabilities","Payée":"Paid","Payées":"Paid","Pense à passer commande":"Remember to reorder","Personnel":"Personal","Pertes":"Losses","Pertes estimées (%)":"Estimated losses (%)","Pertes moyennes":"Average losses","Petits bips à chaque action":"Little beeps on every action","Portefeuille":"Wallet","Portefeuilles professionnels":"Business wallets","Pose ta question…":"Ask your question…","Pose une question en langage naturel. L’FINZORA lit tes données du moment : factures, banque, stocks, projets.":"Ask in plain language. FINZORA reads your current data: invoices, bank, stock, projects.","Pose une question à FINZORA":"Ask FINZORA a question","Poste":"Position","Prends un reçu en photo, remplis la note, puis envoie-la en validation.":"Snap a receipt, fill in the report, then send it for approval.","Primes":"Bonuses","Prix":"Price","Prix de vente":"Selling price","Prochaines échéances":"Upcoming deadlines","Production":"Production","Produit":"Product","Produits":"Products","Professionnel":"Business","Profil et données":"Profile & data","Projet":"Project","Projet « {0} » en dépassement de budget":"Project “{0}” over budget","Projets":"Projects","Projets actifs":"Active projects","Préparer":"Prepare","Préparer la déclaration":"Prepare the return","Préparer les relances":"Prepare reminders","Prévu":"Planned","Prête":"Ready","Période":"Period","Période du graphique":"Chart period",
 "Quantité":"Quantity","Quantité à produire":"Quantity to produce","Quel projet est le plus rentable ?":"Which project is the most profitable?","Quelle est ma dépense la plus importante ce mois-ci ?":"What is my biggest expense this month?","Quels sont mes clients qui n’ont pas encore payé ?":"Which clients haven’t paid yet?",
-"RH":"HR","RH & Paie":"HR & Payroll","Ramette papier A4":"A4 paper ream","Rapport":"Report","Rapport de TVA":"VAT report","Rapport de rentabilité":"Profitability report","Rapport de stocks":"Stock report","Rapports":"Reports","Rapports RH et paie":"HR & payroll reports","Rapports disponibles":"Available reports","Rapproche 2 opérations bancaires":"Reconcile 2 bank transactions","Rapprochement automatique":"Auto-reconciliation","Rapprocher":"Reconcile","Rapprocher {0} opérations":"Reconcile {0} transactions","Rapproché":"Reconciled","Rapprochés":"Reconciled","Recherche globale":"Global search","Rechercher un module, un client, une facture…":"Search a module, client, invoice…","Rechercher…":"Search…","Recommandations de l’Adjoint IA":"AI Assistant recommendations","Recrue":"Rookie","Refonte boutique en ligne":"Online store redesign","Refuser":"Decline","Refusé":"Declined","Refusée":"Declined","Relance enregistrée pour {0}":"Reminder logged for {0}","Relancer":"Chase","Relancer {0} clients":"Chase {0} clients","Rembourser":"Reimburse","Remboursée":"Reimbursed","Remboursées":"Reimbursed","Rentabilité des produits":"Product profitability","Rentabilité par projet":"Profitability by project","Repas clients":"Client meals","Reprendre":"Resume","Reste à rembourser":"Left to reimburse","Retenues":"Deductions","Revenus":"Income","Revenus et dépenses":"Income & expenses","Reçue":"Received","Rubrique":"Item","Réceptionner":"Receive","Réduire le menu":"Collapse menu","Réduit les espaces":"Tighter spacing","Réf.":"Ref.","Région":"Region","Réglages":"Settings","Régularisation loyer":"Rent adjustment","Réinitialiser la démo":"Reset the demo","Résultat":"Result","Résultat net":"Net result","Résume la situation financière de mon entreprise.":"Summarize my company’s financial situation.","Rôle":"Role","Rôles et permissions":"Roles & permissions",
+"RH":"HR","RH & Paie":"HR & Payroll","Ramette papier A4":"A4 paper ream","Rapport":"Report","Rapport de TVA":"VAT report","Rapport de rentabilité":"Profitability report","Rapport de stocks":"Stock report","Rapports":"Reports","Rapports RH et paie":"HR & payroll reports","Rapports disponibles":"Available reports","Rapproche 2 opérations bancaires":"Reconcile 2 bank transactions","Rapprochement automatique":"Auto-reconciliation","Rapprocher":"Reconcile","Rapprocher {0} opérations":"Reconcile {0} transactions","Rapproché":"Reconciled","Rapprochés":"Reconciled","Recherche globale":"Global search","Rechercher un module, un client, une facture…":"Search a module, client, invoice…","Rechercher…":"Search…","Recommandations de FINZORA":"FINZORA recommendations","Recrue":"Rookie","Refonte boutique en ligne":"Online store redesign","Refuser":"Decline","Refusé":"Declined","Refusée":"Declined","Relance enregistrée pour {0}":"Reminder logged for {0}","Relancer":"Chase","Relancer {0} clients":"Chase {0} clients","Rembourser":"Reimburse","Remboursée":"Reimbursed","Remboursées":"Reimbursed","Rentabilité des produits":"Product profitability","Rentabilité par projet":"Profitability by project","Repas clients":"Client meals","Reprendre":"Resume","Reste à rembourser":"Left to reimburse","Retenues":"Deductions","Revenus":"Income","Revenus et dépenses":"Income & expenses","Reçue":"Received","Rubrique":"Item","Réceptionner":"Receive","Réduire le menu":"Collapse menu","Réduit les espaces":"Tighter spacing","Réf.":"Ref.","Région":"Region","Réglages":"Settings","Régularisation loyer":"Rent adjustment","Réinitialiser la démo":"Reset the demo","Résultat":"Result","Résultat net":"Net result","Résume la situation financière de mon entreprise.":"Summarize my company’s financial situation.","Rôle":"Role","Rôles et permissions":"Roles & permissions",
 "Sa fiche et ses variables de paie seront supprimées.":"Their file and payroll variables will be deleted.","Saisis un montant hors taxes pour voir la TVA.":"Enter an amount excl. tax to see the VAT.","Salaire brut":"Gross salary","Salaires":"Salaries","Salut {0} !":"Hey {0}!","Salut {0} ! Je peux répondre à tes questions sur la compta, résumer ta situation, repérer les anomalies et préparer des relances.":"Hey {0}! I can answer your accounting questions, summarize your situation, spot anomalies and prepare reminders.","Salut {0} ! Pose-moi une question sur tes chiffres.":"Hey {0}! Ask me a question about your numbers.","Samouraï du budget":"Budget Samurai","Savon liquide 1 L":"Liquid soap 1 L","Scanne un reçu pour remplir la note automatiquement (simulation de la lecture OCR).":"Scan a receipt to fill the report automatically (simulated OCR reading).","Scanner un reçu":"Scan a receipt","Sensei ComptaPro":"ComptaPro Sensei","Ses dépenses et son avancement seront perdus.":"Its expenses and progress will be lost.","Ses factures restent dans les ventes.":"Their invoices stay in Sales.","Session verrouillée":"Session locked","Seuil":"Threshold","Seuil d’alerte":"Alert threshold","Solde":"Balance","Solde comptable":"Book balance","Solde de départ":"Opening balance","Solde réel":"Actual balance","Solde total":"Total balance","Sombre":"Dark","Sortie de stock (−1)":"Stock out (−1)","Soumettre":"Submit","Sous le seuil d’alerte":"Below alert threshold","Statut":"Status","Stock":"Stock","Stock actuel":"Current stock","Stock faible":"Low stock","Stock#":"Stock#","Stocks":"Stock","Supprimer":"Delete","Supprimer le doublon":"Delete the duplicate","Supprimer l’ordre {0} ?":"Delete order {0}?","Supprimer {0} ?":"Delete {0}?","Supprimer {0} de l’équipe ?":"Remove {0} from the team?","Supprimer « {0} » ?":"Delete “{0}”?","Sur 30 jours, tu as facturé {0} pour {1} de dépenses, soit un bénéfice de {2}. Ta trésorerie est de {3}.":"Over 30 days you invoiced {0} against {1} of expenses, a profit of {2}. Your cash is {3}.","Sécurité":"Security","Sépare tes comptes pro et perso, suis chaque solde et transfère en un clic.":"Keep business and personal accounts apart, track each balance and transfer in one click.",
 "TVA":"VAT","TVA : {0} (avant le {1})":"VAT: {0} (before {1})","TVA collectée":"VAT collected","TVA collectée (0 %)":"VAT collected (0%)","TVA collectée ({0} %)":"VAT collected ({0}%)","TVA de {0} à déposer":"VAT of {0} to file","TVA déductible":"VAT deductible","TVA à payer":"VAT payable","TVA à payer : {0}. Elle se calcule ainsi : {1} collectés moins {2} déductibles, au taux de {3} %.":"VAT payable: {0}. It is computed as {1} collected minus {2} deductible, at a rate of {3}%.","TVA, déclarations et échéances. Taux et dates se règlent selon ton pays.":"VAT, returns and deadlines. Rates and dates are set for your country.","Ta plus grosse dépense récente : {0}, soit {1}, le {2}.":"Your biggest recent expense: {0}, i.e. {1}, on {2}.","Ta trésorerie professionnelle est de {0}.":"Your business cash is {0}.","Tableau":"Table","Tableau de bord":"Dashboard","Taille du texte":"Text size","Taux appliqué":"Applied rate","Taux de TVA":"VAT rate","Taux de TVA réglé sur {0} %":"VAT rate set to {0}%","Taux de démonstration":"Demo rate","Terminé":"Done","Tes prochaines échéances :":"Your upcoming deadlines:","Thème":"Theme","Ton meilleur client est {0}, avec {1} de chiffre d’affaires cumulé.":"Your best client is {0}, with {1} in total revenue.","Total":"Total","Tous":"All","Tout":"All","Tout est rapproché":"Everything is reconciled","Tout est équilibré":"Everything is balanced","Tout voir":"See all","Toutes":"All","Transferts (30 j)":"Transfers (30 d)","Transfère d’abord le solde vers un autre portefeuille.":"First transfer the balance to another wallet.","Transférer":"Transfer","Transférer de l’argent":"Transfer money","Transport":"Transport","Treize rapports à filtrer par période, afficher en tableau ou en graphique, puis copier en CSV.":"Thirteen reports to filter by period, show as a table or chart, then copy as CSV.","Trésorerie":"Cash flow","Trésorerie disponible":"Available cash","Tu as {0} employés et {1} demande(s) de congé en attente.":"You have {0} employees and {1} pending leave request(s).","Tu as été déconnecté(e) après {0} min d’inactivité. Tes données sont conservées.":"You were signed out after {0} min of inactivity. Your data is kept.","Type":"Type",
 "Une fiche par client : ventes, impayés et classement automatique.":"One file per client: sales, unpaid amounts and automatic ranking.","Une ligne par opération : date (AAAA-MM-JJ);libellé;montant en FCFA (négatif pour une sortie).":"One line per transaction: date (YYYY-MM-DD);label;amount in FCFA (negative for an outflow).","Unités fabriquées":"Units made",
@@ -7310,6 +7323,355 @@ var st=document.createElement('style');st.textContent=css;document.head.appendCh
 function ph(){var a=document.getElementById('auth');if(!a)return;Array.prototype.forEach.call(a.querySelectorAll('.lg-f'),function(f){var l=f.querySelector('label'),i=f.querySelector('input');if(l&&i&&!i.placeholder)i.placeholder=l.textContent.replace(/\s*\*$/,'')})}
 var a=document.getElementById('auth');if(a)new MutationObserver(ph).observe(a,{childList:true,subtree:true});
 ph();
+})();
+
+/* Connexion Google : vérifie d'abord que le fournisseur est activé côté Supabase (évite la page JSON « provider is not enabled ») */
+(function(){
+var cfg=window.CP_SB||{},state=null,pending=null;
+function check(){
+ if(state!==null)return Promise.resolve(state);
+ if(pending)return pending;
+ pending=fetch(cfg.url+'/auth/v1/settings',{headers:{apikey:cfg.key}}).then(function(r){return r.ok?r.json():null}).then(function(j){state=!!(j&&j.external&&j.external.google);return state}).catch(function(){return null}).then(function(v){pending=null;if(v===null)return true;state=v;return v});
+ return pending;
+}
+function msg(txt){
+ var e=document.getElementById('authErr');
+ if(e){e.textContent=txt;e.hidden=false}else if(CP.toast)CP.toast(txt);else alert(txt);
+}
+function hideBtn(){
+ if(state!==false)return;
+ var b=document.querySelectorAll('[data-act="auth.prov"]');
+ for(var i=0;i<b.length;i++){var w=b[i].closest('.lg-soc')||b[i];w.style.display='none'}
+ var o=document.querySelectorAll('.lg-or,.lg-sep');for(var j=0;j<o.length;j++)o[j].style.display='none';
+}
+function init(){check().then(hideBtn);new MutationObserver(function(){if(state===false)hideBtn()}).observe(document.documentElement,{childList:true,subtree:true})}
+var A=CP.ACT||{};
+A['auth.prov']=function(){
+ var sb=CP.sb&&CP.sb.client;if(!sb)return;
+ check().then(function(ok){
+  if(!ok){msg('La connexion Google n’est pas encore activée sur ce serveur. Utilise ton e-mail et ton mot de passe.');return}
+  var redir=location.origin+location.pathname;
+  sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:redir,skipBrowserRedirect:true}}).then(function(r){
+   if(r&&r.error)return msg('La connexion Google a échoué : '+(r.error.message||'erreur inconnue')+'. Utilise ton e-mail et ton mot de passe.');
+   if(r&&r.data&&r.data.url)location.href=r.data.url;
+  }).catch(function(){msg('La connexion Google est indisponible. Utilise ton e-mail et ton mot de passe.')});
+ });
+};
+CP.ACT=A;
+init();
+})();
+
+/* ComptaPro v3 : comptes automatiques, corrections en un clic, thème fluide, FINZORA, automatisation simple, banques propres à chaque entreprise, départ à zéro */
+(function(){
+"use strict";
+var CP=window.CP;if(!CP)return;
+var esc=CP.esc,t=function(s){return CP.t?CP.t(s):s},tf=CP.tf,A=CP.ACT,V=CP.V;
+function S(){return CP.S}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function nz(s){var x=String(s==null?'':s).replace(/[\s  €a-zA-Z]/g,'').replace(',','.');var n=parseFloat(x);return isNaN(n)?0:n}
+function first(){var n=(S().settings&&S().settings.name||'').trim().split(/\s+/)[0];return n||''}
+function ok(n){return CP.coaGet(n)||CP.coaRoot(n)}
+
+/* 1. LIBELLÉ → NUMÉRO DE COMPTE AUTOMATIQUE */
+function bankAcc(){var w=(S().wallets||[]).filter(function(x){return x.bank&&x.num})[0];return w?w.num:'521'}
+var R2=[
+ [/frais bancaire|agios|commission bancaire|tenue de compte/,'631'],
+ [/\bbanque|virement|cheque|bancaire|\bbici\b|sgbci|ecobank|societe generale|\bboa\b|\buba\b|bridge bank|afriland|versus|coris/,function(){return bankAcc()}],
+ [/caisse|especes|cash\b/,'571'],
+ [/mobile money|orange money|mtn money|moov money|\bwave\b/,'5211'],
+ [/\bclient/,'411'],[/fournisseur/,'401'],
+ [/tva collectee|tva sur vente/,'4431'],[/tva deductible|tva recuperable|tva sur achat/,'4452'],
+ [/salaire|\bpaie\b|remuneration|personnel/,'661'],[/cnps|cotisation sociale|charges sociales/,'664'],
+ [/capital|apport/,'101'],[/emprunt|pret bancaire/,'162'],[/amortissement/,'681'],
+ [/ordinateur|laptop|imprimante|serveur|materiel informatique/,'2183'],[/vehicule|voiture|camion|\bmoto\b/,'245'],[/mobilier|chaise|armoire/,'244'],[/machine|equipement|outillage/,'241'],
+ [/vente|chiffre d.affaires|prestation de service/,'706'],[/marchandise|achat de stock/,'601'],
+ [/publicite|\bpub\b|facebook ads|communication|marketing/,'627'],[/honoraire|comptable|avocat|expert/,'632'],[/deplacement|voyage|mission|hotel/,'618'],
+ [/impot|taxe|patente|\bdgi\b/,'641'],[/entretien|reparation|maintenance/,'624'],[/formation/,'633']
+];
+var g0=CP.coaGuess;
+CP.coaGuess=function(label){
+ var n=norm(label);
+ for(var i=0;i<R2.length;i++){if(R2[i][0].test(n)){var a=typeof R2[i][1]==='function'?R2[i][1]():R2[i][1];var o=CP.coaGet(a)||CP.coaRoot(a);if(o)return o}}
+ return g0?g0(label):null;
+};
+var aT=0;
+function autoFill(e){
+ var g=CP.U&&CP.U.g,el=e.target,d=el&&el.dataset;if(!g||!d)return;
+ var txt,row,idx=-1;
+ if(d.gf==='label'){idx=+d.gr;row=g.rows[idx];txt=row&&row.label}
+ else if(d.gh==='label'||d.gh==='tiers'){txt=(g.label||'')+' '+(g.tiers||'');for(var i=0;i<g.rows.length;i++){var r=g.rows[i];if(!r.acc||r.acc===r._au){row=r;idx=i;break}}}
+ else return;
+ if(!row||!txt||txt.trim().length<3)return;
+ clearTimeout(aT);aT=setTimeout(function(){
+  var a=CP.coaGuess(txt);if(!a||!a.n)return;
+  if(row.acc&&row.acc!==row._au)return;
+  if(row.acc===a.n)return;
+  row.acc=row._au=a.n;
+  var inp=document.querySelector('[data-gr="'+idx+'"][data-gf="acc"]');
+  if(inp){inp.value=a.n;inp.classList.remove('g-auto');void inp.offsetWidth;inp.classList.add('g-auto');inp.dispatchEvent(new Event('input',{bubbles:true}));
+   var dr=document.getElementById('acDrop');if(dr)dr.hidden=true;
+   var lab=document.querySelector('[data-gr="'+idx+'"][data-gf="label"]');if(lab&&!lab.value)lab.placeholder=a.l;
+   showBadge(inp,a)}
+ },280);
+}
+function showBadge(inp,a){
+ var b=document.getElementById('gAutoTip');if(!b){b=document.createElement('div');b.id='gAutoTip';b.className='g-autotip';b.setAttribute('role','status');document.body.appendChild(b)}
+ var r=inp.getBoundingClientRect();b.textContent='→ '+a.n+' · '+a.l;b.style.left=Math.max(8,r.left)+'px';b.style.top=(r.bottom+4)+'px';b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('on')},2200);
+}
+document.addEventListener('input',autoFill);
+
+/* 2. ERREURS : UN CLIC POUR CORRIGER */
+function fixFor(txt){
+ var g=CP.U&&CP.U.g;if(!g)return null;var m;
+ if((m=txt.match(/Ligne (\d+) : le compte (\S+) n.existe pas/))){
+  var r=g.rows[+m[1]-1];if(!r)return null;
+  var c=CP.coaSearch(m[2],1)[0]||CP.coaGuess((r.label||'')+' '+g.label)||CP.coaRoot(m[2]);
+  if(c)return{lab:'Utiliser '+c.n,fn:function(){r.acc=c.n;r._au=''}};
+  return{lab:'Choisir un compte',fn:function(){r.acc='';r._au=''}};
+ }
+ if((m=txt.match(/Ligne (\d+) : un montant au débit ET au crédit/))){
+  var r2=g.rows[+m[1]-1];if(!r2)return null;
+  return{lab:'Garder le solde',fn:function(){var n=nz(r2.d)-nz(r2.c);r2.d=n>0?String(n):'';r2.c=n<0?String(-n):''}};
+ }
+ if((m=txt.match(/Ligne (\d+) : cela ressemble à une immobilisation/))){
+  var r3=g.rows[+m[1]-1];if(!r3)return null;
+  var tx=norm((r3.label||'')+' '+g.label),ac=/vehicule/.test(tx)?'245':/ordinateur|laptop|imprimante|serveur/.test(tx)?'2183':/mobilier/.test(tx)?'244':'241';
+  return{lab:'Passer en '+ac,fn:function(){r3.acc=ac;r3._au=''}};
+ }
+ if((m=txt.match(/Ligne (\d+) : compte d.attente 471/))){
+  var r4=g.rows[+m[1]-1];if(!r4)return null;var c4=CP.coaGuess((r4.label||'')+' '+g.label+' '+g.tiers),i4=+m[1]-1;
+  if(c4&&c4.n.indexOf('471')!==0)return{lab:'Utiliser '+c4.n,fn:function(){r4.acc=c4.n;r4._au=''}};
+  return{lab:'Choisir le bon compte',fn:function(){r4.acc='';r4._au=''},focus:'[data-gr="'+i4+'"][data-gf="acc"]'};
+ }
+ if(/renseigne le tiers/.test(txt))return{lab:'Saisir le tiers',noRedraw:true,focus:'#gh-tiers'};
+ if(/est hors de l.exercice/.test(txt))return{lab:'Date du jour',fn:function(){var f=CP.fy(),d=CP.today();if(d<f.from)d=f.from;if(d>f.to)d=f.to;g.date=d}};
+ if(/numéro de pièce « (.+) » est déjà utilisé/.test(txt))return{lab:'Nouveau numéro',fn:function(){var b=g.ref.replace(/-\d+$/,''),n=2;while(S().entries.some(function(e){return e.ref&&e.ref.toLowerCase()===(b+'-'+n).toLowerCase()}))n++;g.ref=b+'-'+n}};
+ if(/prorata de TVA/.test(txt))return{lab:'Mettre 100 %',fn:function(){g.opt.pror='100'}};
+ return null;
+}
+function decorate(){
+ document.querySelectorAll('#gAlerts .g-al:not([data-fx])').forEach(function(el){
+  el.setAttribute('data-fx','1');
+  var f=fixFor(el.textContent||'');if(!f)return;
+  el.setAttribute('role','button');el.setAttribute('tabindex','0');el.classList.add('g-fixable');el.title=t('Clique pour corriger');
+  var b=document.createElement('span');b.className='g-fixbtn';b.textContent=f.lab;el.appendChild(b);
+ });
+}
+function runFix(el){
+ var fb=el.querySelector('.g-fixbtn'),txt=el.textContent.replace(fb?fb.textContent:'','');
+ var f=fixFor(txt);if(!f)return;
+ if(f.fn)f.fn();
+ if(!f.noRedraw){CP.U.noFocus=true;CP.refresh()}
+ if(f.focus)setTimeout(function(){var x=document.querySelector(f.focus);if(x){x.focus();if(x.select)x.select()}},60);
+ if(CP.toast)CP.toast(t('Corrigé'),'win');
+}
+document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('.g-al.g-fixable');if(el){e.preventDefault();runFix(el)}});
+document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('g-fixable')){e.preventDefault();runFix(e.target)}});
+
+/* 3. THÈME FLUIDE */
+var swT=0;
+new MutationObserver(function(){
+ var h=document.documentElement;h.classList.add('cp-sw');clearTimeout(swT);
+ swT=setTimeout(function(){h.classList.remove('cp-sw');if(CP.U&&CP.U.view==='dashboard'&&CP.drawChart)try{CP.drawChart()}catch(e){}},260);
+}).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']});
+
+/* 4. DÉPART À ZÉRO */
+var ob0=A['auth.obStart'];if(ob0)A['auth.obStart']=function(id){return ob0.call(this,id==='demo'?'empty':id)};
+var E0=CP.EMPTY,D1=CP.DEF,inE=false;
+CP.DEF=function(){if(!inE&&!(CP.U&&CP.U.ws)&&!CP.U.forceDemo){inE=true;try{return CP.EMPTY()}finally{inE=false}}return D1.apply(this,arguments)};
+CP.VERSION='3.0';
+CP.EMPTY=function(){var was=inE;inE=true;var d;try{d=E0()}finally{inE=was}d.wallets=(d.wallets||[]).filter(function(w){return w.id==='w3'});d.bank=[];return d};
+var vc=document.createElement('div');vc.className='cp-ver';vc.textContent='v3.0';document.body.appendChild(vc);
+
+/* 5. BANQUES */
+function banks(){return(S().wallets||[]).filter(function(w){return w.bank})}
+function nextNum(){var used={};banks().forEach(function(b){used[b.num]=1});var n=1;while(used['521'+n])n++;return '521'+n}
+A['bank.add']=function(){
+ CP.form({title:'Ajouter ma banque',sub:'Saisis le nom de ta banque. Chaque compte reçoit son numéro comptable (5211, 5212…).',ok:'Ajouter',fields:[
+  {k:'name',l:'Nom de la banque',req:true,w:true},
+  {k:'iban',l:'N° de compte ou IBAN (facultatif)',w:true},
+  {k:'bal',l:'Solde actuel (FCFA)',t:'money',v:0}],
+ fn:function(v){
+  var s=S(),nm=String(v.name||'').trim();if(!nm)return t('Indique le nom de ta banque.');
+  var w={id:'w'+CP.uid(),name:nm,type:'pro',bal:+v.bal||0,color:'#22d3ee',bank:true,num:nextNum(),iban:String(v.iban||'').trim()};
+  s.wallets.push(w);CP.log('Banque ajoutée : '+nm);CP.toast(tf('{0} ajoutée · compte {1}',nm,w.num),'win');CP.refresh()}});
+};
+A['bank.edit']=function(id){
+ var w=(S().wallets||[]).filter(function(x){return x.id===id})[0];if(!w)return;
+ CP.form({title:'Modifier ma banque',ok:'Enregistrer',fields:[{k:'name',l:'Nom de la banque',req:true,v:w.name,w:true},{k:'iban',l:'N° de compte ou IBAN',v:w.iban||'',w:true}],fn:function(v){w.name=String(v.name).trim()||w.name;w.iban=String(v.iban||'').trim();CP.refresh()}});
+};
+A['bank.rm']=function(id){
+ var s=S(),w=s.wallets.filter(function(x){return x.id===id})[0];if(!w)return;
+ if(s.bank.some(function(b){return b.acc===id}))return CP.toast(t('Cette banque a des opérations : elle ne peut pas être retirée.'),'err');
+ CP.confirm({title:tf('Retirer {0} ?',w.name),text:t('Seule la fiche banque est retirée.'),yes:t('Retirer'),fn:function(){s.wallets=s.wallets.filter(function(x){return x.id!==id});CP.refresh()}});
+};
+A['bank.import']=function(){
+ var bl=banks();
+ if(!bl.length){var any=(S().wallets||[]).filter(function(w){return w.type==='pro'});if(!any.length)return A['bank.add']();bl=any}
+ CP.form({title:'Importer un relevé',sub:'Une ligne par opération : date (AAAA-MM-JJ ou JJ/MM/AAAA) ; libellé ; montant en FCFA (négatif pour une sortie).',ok:'Importer',fields:[
+  {k:'acc',l:'Banque',t:'select',o:bl.map(function(b){return[b.id,b.name]}),v:bl[0].id,w:true},
+  {k:'csv',l:'Lignes du relevé',t:'textarea',req:true,w:true,v:''}],
+ fn:function(v){
+  var s=S(),n=0,d=0,bad=0;
+  String(v.csv).split(/\r?\n/).forEach(function(l){
+   if(!l.trim())return;var p=l.split(';').map(function(x){return x.trim()}),dt=p[0]||'',m=dt.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(m)dt=m[3]+'-'+m[2]+'-'+m[1];
+   var amt=parseFloat(String(p[2]||'').replace(/\s/g,'').replace(',','.'));
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)||!p[1]||isNaN(amt)){bad++;return}
+   var dup=s.bank.some(function(b){return b.date===dt&&b.label===p[1]&&b.amt===amt&&b.acc===v.acc});
+   s.bank.unshift({id:'b'+CP.uid(),date:dt,label:p[1],acc:v.acc,cat:amt>0?'Ventes':'Charges',amt:amt,st:dup?'dup':'todo'});n++;if(dup)d++;
+  });
+  if(!n)return t('Aucune ligne valide. Vérifie le format : date ; libellé ; montant.');
+  CP.log(n+' opérations importées');CP.toast(tf('{0} opérations importées, {1} doublon(s) détecté(s)',n,d)+(bad?' · '+tf('{0} ligne(s) ignorée(s)',bad):''),d?'info':'win');CP.refresh()}});
+};
+var vb0=V.banks;
+V.banks=function(){
+ var s=S(),bl=banks();
+ if(!bl.length&&!s.bank.length&&!(s.wallets||[]).some(function(w){return w.type==='pro'&&w.id!=='w3'&&w.bal})){
+  return CP.head('banks','Ajoute ta banque pour importer tes relevés et rapprocher tes opérations.','')
+   +'<section class="card bk-empty"><div class="bk-ico">'+CP.ic('bank',34)+'</div><h2>'+esc(t('Quelle est ta banque ?'))+'</h2><p class="sub">'+esc(t('Chaque entreprise a sa propre banque. Ajoute la tienne : ComptaPro lui donne son numéro de compte comptable (5211) et prépare le rapprochement.'))+'</p><button class="btn primary" data-act="bank.add">'+CP.ic('plus',16)+esc(t('Ajouter ma banque'))+'</button></section>';
+ }
+ var h=vb0();
+ var strip='<section class="card bk-strip"><div class="card-head"><div><h2>'+esc(t('Mes banques'))+'</h2></div><button class="btn sm primary" data-act="bank.add">'+CP.ic('plus',16)+esc(t('Ajouter une banque'))+'</button></div>'
+  +(bl.length?'<div class="bk-list">'+bl.map(function(b){return '<div class="bk-row"><span class="mono bk-n">'+esc(b.num)+'</span><div><b>'+esc(b.name)+'</b><small>'+esc(b.iban||t('N° de compte non renseigné'))+'</small></div><span class="bk-act"><button class="btn sm" data-act="bank.edit" data-id="'+esc(b.id)+'">'+esc(t('Modifier'))+'</button><button class="btn sm" data-act="bank.rm" data-id="'+esc(b.id)+'">'+esc(t('Retirer'))+'</button></span></div>'}).join('')+'</div>':'<p class="sub">'+esc(t('Ajoute ta banque pour la voir ici.'))+'</p>')+'</section>';
+ var i=h.indexOf('<div class="tiles">');return i>-1?h.slice(0,i)+strip+h.slice(i):h+strip;
+};
+
+/* 6. AUTOMATISATION SIMPLE */
+function au(){var s=S();if(!s.auto)s.auto={on:{sales:false,pay:false,letter:false},map:{},rec:[],fu:{},lc:0,from:CP.today().slice(0,4)+'-01-01'};return s.auto}
+A['auto.pilot']=function(){
+ var a=au(),on=a.on.sales&&a.on.pay&&a.on.letter;
+ if(on){a.on.sales=a.on.pay=a.on.letter=false;CP.toast(t('Pilote automatique arrêté'),'info')}
+ else{a.on.sales=a.on.pay=a.on.letter=true;var n=CP.autoSync?CP.autoSync(true):{};CP.toast(tf('Pilote automatique activé · {0} écriture(s) créée(s)',((n&&n.s)||0)+((n&&n.p)||0)),'win')}
+ CP.log('Pilote automatique : '+(on?'arrêt':'marche'));CP.save();CP.render(false);
+};
+A['auto.balAll']=function(){var n=0;S().entries.filter(function(e){return e.d!==e.c}).forEach(function(e){A['compta.fix'](e.id);n++});if(!n)CP.toast(t('Rien à équilibrer'),'info')};
+A['auto.valAll']=function(){var n=0;S().entries.filter(function(e){return e.st==='pending'&&e.d===e.c}).forEach(function(e){if(!CP.canPost(e.date)){e.st='valid';e.log=e.log||[];e.log.push({d:CP.today(),x:'Validée par le pilote automatique'});n++}});CP.toast(tf('{0} écriture(s) validée(s)',n),n?'win':'info');CP.refresh()};
+var va0=V.auto;
+V.auto=function(){
+ var h=va0?va0():'',a=au(),on=a.on.sales&&a.on.pay&&a.on.letter,s=S();
+ var unb=s.entries.filter(function(e){return e.d!==e.c}).length,pend=s.entries.filter(function(e){return e.st==='pending'&&e.d===e.c}).length;
+ var late=(s.inv||[]).filter(function(i){return CP.invSt&&CP.invSt(i)==='late'}).length;
+ var todo=[];
+ if(unb)todo.push('<div class="au-row"><div><b>'+esc(tf('{0} écriture(s) déséquilibrée(s)',unb))+'</b><small>'+esc(t('Le débit et le crédit sont différents.'))+'</small></div><button class="btn primary" data-act="auto.balAll">'+esc(t('Tout équilibrer'))+'</button></div>');
+ if(pend)todo.push('<div class="au-row"><div><b>'+esc(tf('{0} écriture(s) à valider',pend))+'</b><small>'+esc(t('Elles sont justes, il suffit de les valider.'))+'</small></div><button class="btn primary" data-act="auto.valAll">'+esc(t('Tout valider'))+'</button></div>');
+ if(late)todo.push('<div class="au-row"><div><b>'+esc(tf('{0} facture(s) en retard',late))+'</b><small>'+esc(t('Prépare les relances en un clic.'))+'</small></div><button class="btn primary" data-act="sales.remindAll">'+esc(t('Relancer'))+'</button></div>');
+ var hero='<section class="card au-hero'+(on?' on':'')+'"><div class="au-h1"><div><h2>'+esc(on?t('Pilote automatique activé'):t('Pilote automatique arrêté'))+'</h2><p class="sub">'+esc(on?t('Tes factures et tes encaissements deviennent des écritures sans que tu fasses rien. Tu vérifies, c’est tout.'):t('Un seul bouton : active-le et ComptaPro écrit les écritures à ta place.'))+'</p></div>'
+  +'<button class="au-sw'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" data-act="auto.pilot" aria-label="'+esc(t('Pilote automatique'))+'"><i></i></button></div>'
+  +'<div class="au-todo">'+(todo.length?'<h3 class="h3">'+esc(t('À régler en un clic'))+'</h3>'+todo.join(''):'<p class="au-ok">✓ '+esc(t('Tout est en ordre. Rien à faire.'))+'</p>')+'</div></section>';
+ var i=h.indexOf('<div class="au-grid">');if(i<0)return h+hero;
+ return h.slice(0,i)+hero+'<details class="au-adv"><summary>'+esc(t('Réglages avancés (récurrentes, relances, verrouillage)'))+'</summary>'+h.slice(i)+'</details>';
+};
+
+/* 7. FINZORA */
+function bigDebtor(){var m={};(S().inv||[]).filter(function(i){return i.type!=='quote'&&i.st!=='paid'}).forEach(function(i){m[i.client]=(m[i.client]||0)+i.amount});var b=null;for(var k in m)if(!b||m[k]>b.v)b={n:k,v:m[k]};return b}
+function empty(){var s=S();return !(s.inv.length||s.entries.length||s.bank.length||s.clients.length)}
+function btn(label,go){return '<button class="btn sm primary" data-go="'+go+'">'+esc(t(label))+'</button>'}
+function why(steps,tip){return '<details class="fz-why"><summary>'+esc(t('Comment j’ai raisonné'))+'</summary><ol>'+steps.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol></details>'+(tip?'<p class="fz-tip">💡 '+esc(tip)+'</p>':'')}
+function briefing(){
+ var s=S(),late=s.inv.filter(function(i){return CP.invSt(i)==='late'}).length,unb=s.entries.filter(function(e){return e.d!==e.c}).length,L=[];
+ if(unb)L.push(tf('{0} écriture(s) à équilibrer',unb));if(late)L.push(tf('{0} facture(s) en retard',late));
+ var td=s.bank.filter(function(b){return b.st==='todo'}).length;if(td)L.push(tf('{0} opération(s) bancaires à rapprocher',td));
+ return L;
+}
+function li(a){return '<ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
+function finz(q){
+ var s=S(),n=norm(q),hi=first();
+ if(/^(bonjour|salut|hello|coucou|bonsoir|yo|hey)\b/.test(n)){
+  if(empty())return '<p>'+esc(tf('Bonjour {0} ! Je suis FINZORA, ton assistante comptable. Ton dossier est tout neuf : on commence quand tu veux.',hi))+'</p>'+li([t('Ajoute ta banque'),t('Crée ton premier client'),t('Fais ta première facture')])+btn('Ajouter ma banque','banks')+' '+btn('Créer un client','clients');
+  var b=briefing();return '<p>'+esc(tf('Bonjour {0} ! Content de te revoir.',hi))+'</p>'+(b.length?'<p>'+esc(t('Voilà ce qui mérite ton attention aujourd’hui :'))+'</p>'+li(b):'<p>'+esc(t('Tout est en ordre pour le moment. Belle journée !'))+'</p>');
+ }
+ if(/qui es.?tu|tu es qui|ton nom|comment tu t.?appelle|presente.?toi/.test(n))return '<p>'+esc(t('Je suis FINZORA, l’assistante de ComptaPro. Je lis ta comptabilité, je repère ce qui cloche, je t’explique pourquoi et je te propose la prochaine action. Je ne remplace pas ton expert-comptable : je lui prépare le terrain.'))+'</p>';
+ if(/merci|super|genial|parfait/.test(n))return '<p>'+esc(t('Avec plaisir ! Dis-moi si tu veux que je regarde autre chose.'))+'</p>';
+ if(/comment (tu vas|ca va|vas.?tu)/.test(n))return '<p>'+esc(t('Je vais très bien, merci ! Et toi, on s’attaque à quoi aujourd’hui ?'))+'</p>';
+ if(/\baide\b|que sais.?tu|que peux.?tu|tu peux faire/.test(n))return '<p>'+esc(t('Je peux t’aider à :'))+'</p>'+li([t('trouver le bon compte comptable (« quel compte pour le loyer ? »)'),t('suivre tes impayés et préparer les relances'),t('expliquer ta TVA et ta trésorerie'),t('repérer les erreurs et les corriger')]);
+ var m=n.match(/(?:quel|quelle)\s+compte.*?(?:pour|de|du|des)\s+(?:la |le |les |l')?(.+)$/)||n.match(/compte (?:pour|de|du) (.+)$/);
+ if(m){m[1]=m[1].replace(/[?!.\s]+$/,'');var g=CP.coaGuess(m[1]);return g?'<p>'+esc(tf('Pour « {0} », j’utiliserais le compte {1} – {2}.',m[1].trim(),g.n,g.l))+'</p>'+why([tf('J’ai repéré le mot-clé dans « {0} »',m[1].trim()),tf('Il correspond à la classe {0} du plan OHADA',g.n.charAt(0))],t('Tape simplement le libellé dans la saisie : le numéro s’affiche tout seul.')):'<p>'+esc(t('Je n’ai pas de compte évident pour ça. Précise la nature de la dépense (loyer, carburant, assurance…) et je te dis.'))+'</p>'}
+ if(/que dois.?je faire|priorite|par ou commencer|a faire|conseil/.test(n)){
+  if(empty())return '<p>'+esc(t('Ton dossier est vide : voici le bon ordre pour démarrer.'))+'</p><ol><li>'+esc(t('Ajoute ta banque'))+'</li><li>'+esc(t('Crée tes clients'))+'</li><li>'+esc(t('Émets ta première facture'))+'</li><li>'+esc(t('Active le pilote automatique'))+'</li></ol>'+btn('Ajouter ma banque','banks');
+  var b2=briefing();return b2.length?'<p>'+esc(t('Voilà mes priorités, de la plus urgente à la moins urgente :'))+'</p><ol>'+b2.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>'+why([t('Je regarde d’abord les écritures qui ne sont pas justes, car elles faussent tout le reste'),t('Puis l’argent que l’on te doit'),t('Enfin le rapprochement bancaire')]):'<p>'+esc(t('Rien d’urgent. Tu peux préparer tes déclarations ou relire tes écritures.'))+'</p>';
+ }
+ if(empty()&&/solde|tva|client|facture|depense|resume|situation|tresor|paye|projet/.test(n))return '<p>'+esc(tf('Je n’ai encore aucun chiffre à analyser, {0}. Dès que tu auras ajouté ta banque et fait une facture, je te donnerai de vrais résultats.',hi))+'</p>'+btn('Ajouter ma banque','banks')+' '+btn('Créer une facture','sales');
+ var cl=s.clients.filter(function(c){return c.name&&n.indexOf(norm(c.name))>-1})[0];
+ if(cl){var iv=s.inv.filter(function(i){return i.client===cl.name&&i.type!=='quote'}),op=iv.filter(function(i){return i.st!=='paid'});return '<p>'+esc(tf('{0} : {1} facture(s), dont {2} impayée(s) pour {3}.',cl.name,iv.length,op.length,CP.money(CP.sum(op,function(i){return i.amount}))))+'</p>'+(op.length?'<p class="fz-tip">💡 '+esc(t('Je te conseille une relance amicale avant d’être plus ferme.'))+'</p>':'')}
+ return null;
+}
+var an0=CP.answer;
+CP.answer=function(q){
+ var f=null;try{f=finz(q)}catch(e){}
+ if(f)return f.replace(/ ,/g,',').replace(/Bonjour  ?!/g,'Bonjour !').replace(/ , /g,', ');
+ var a=an0?an0(q):'',n=norm(q),s=S(),k=null;try{k=CP.kpi()}catch(e){}
+ if(/Je n’ai pas compris/.test(a)){
+  var sg=['qui n’a pas payé ?','combien de TVA ?','résume ma situation','opérations inhabituelles','que dois-je faire ?'];
+  return '<p>'+esc(tf('Hmm, je ne suis pas sûre d’avoir bien saisi « {0} », {1}. Tu peux reformuler ? Voici ce que je sais faire de mieux :',q,first()))+'</p><div class="fz-sg">'+sg.map(function(x){return '<button class="btn sm" data-q="'+esc(x)+'">'+esc(t(x))+'</button>'}).join('')+'</div>';
+ }
+ var extra='';
+ try{
+  if(/pas (encore )?paye|impaye|relanc|retard|qui me doit/.test(n)&&k){var bd=bigDebtor();if(bd)extra=why([tf('J’ai additionné les factures non payées : {0}',CP.money(k.late||0)),tf('Le plus gros débiteur est {0} ({1})',bd.n,CP.money(bd.v))],tf('Commence par {0} : c’est lui qui pèse le plus sur ta trésorerie.',bd.n))}
+  else if(/tva/.test(n)&&k){var v=CP.vat();extra=why([tf('TVA collectée : {0}',CP.money(v.collected)),tf('TVA déductible : {0}',CP.money(v.deductible)),t('À payer = collectée − déductible')],v.due>k.treas?t('Attention : la TVA à payer dépasse ta trésorerie. Anticipe avec tes clients en retard.'):t('Ta trésorerie couvre largement la TVA : pas de stress de ce côté.'))}
+  else if(/resume|situation|bilan|comment (ca )?va/.test(n)&&k){var runway=k.exp>0?Math.round(k.treas/(k.exp/30)):0;extra=why([tf('Chiffre d’affaires sur 30 jours : {0}',CP.money(k.rev)),tf('Dépenses : {0}',CP.money(k.exp)),t('Résultat = recettes − dépenses')],k.profit<0?t('Tu dépenses plus que tu n’encaisses ce mois-ci : regarde d’abord tes plus grosses charges.'):(runway?tf('À ce rythme, ta trésorerie couvre environ {0} jours de dépenses.',runway):t('Le mois est bénéficiaire, bravo.')))}
+  else if(/inhabituel|anomalie|bizarre|suspect|doublon|erreur/.test(n)){var u=s.entries.filter(function(e){return e.d!==e.c});if(u.length)extra='<div class="fz-sg">'+u.slice(0,3).map(function(e){return '<button class="btn sm primary" data-act="compta.fix" data-id="'+esc(e.id)+'">'+esc(tf('Équilibrer {0}',e.id))+'</button>'}).join('')+'</div>'}
+ }catch(e){}
+ return a+extra;
+};
+var vai0=V.ai;
+V.ai=function(){
+ var h=vai0?vai0():'',nm=first();
+ return h.replace(/<p>Salut [^<]*Je peux répondre à tes questions[^<]*<\/p>/,'<p>'+esc(nm?tf('Bonjour {0} ! Je suis FINZORA.',nm):'Bonjour ! Je suis FINZORA.')+'</p><p>'+esc(t('Je lis ta comptabilité comme le ferait un comptable : je regarde, je compare, puis je te dis ce que j’en pense et ce que je ferais à ta place. Pose-moi ta question comme à un collègue.'))+'</p>');
+};
+function rn(s){return s.replace(/(de |à )l[’']Adjoint IA/g,'$1FINZORA').replace(/l[’']Adjoint IA/g,'FINZORA').replace(/Adjoint IA/g,'FINZORA')}
+function rnNode(root){
+ if(!root)return;
+ if(root.nodeType===3){if(/Adjoint IA/.test(root.nodeValue))root.nodeValue=rn(root.nodeValue);return}
+ if(root.nodeType!==1)return;
+ var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,L=[];while((n=w.nextNode()))if(/Adjoint IA/.test(n.nodeValue))L.push(n);L.forEach(function(x){x.nodeValue=rn(x.nodeValue)});
+ if(root.querySelectorAll)root.querySelectorAll('[aria-label*="Adjoint"],[title*="Adjoint"],[placeholder*="Adjoint"]').forEach(function(e){['aria-label','title','placeholder'].forEach(function(a){var v=e.getAttribute(a);if(v&&/Adjoint IA/.test(v))e.setAttribute(a,rn(v))})});
+}
+(CP.NAV||[]).forEach(function(x){if(x.id==='ai'){x.l='FINZORA';x.b=''}});
+var rT=0,pend=[];
+new MutationObserver(function(ms){
+ ms.forEach(function(m){m.addedNodes.forEach(function(x){pend.push(x)});if(m.type==='characterData')pend.push(m.target)});
+ clearTimeout(rT);rT=setTimeout(function(){var L=pend;pend=[];L.forEach(rnNode);decorate()},60);
+}).observe(document.body||document.documentElement,{childList:true,subtree:true,characterData:true});
+setTimeout(function(){rnNode(document.body);decorate()},200);
+
+var st=document.createElement('style');st.textContent=['.cp-ver{position:fixed;left:8px;bottom:6px;font-size:10.5px;opacity:.45;z-index:5;pointer-events:none;color:var(--muted,#64748b)}',
+'html.cp-sw *,html.cp-sw *::before,html.cp-sw *::after{transition:none!important;animation:none!important}',
+'.g-auto{animation:gauto .9s ease}@keyframes gauto{0%{background:#22d3ee55}100%{background:transparent}}',
+'.g-autotip{position:fixed;z-index:9999;padding:6px 10px;border-radius:8px;background:#071a2b;color:#fff;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .18s,transform .18s;box-shadow:0 6px 20px #0004}.g-autotip.on{opacity:1;transform:none}',
+'.g-fixable{cursor:pointer}.g-fixable:hover,.g-fixable:focus-visible{outline:2px solid #22d3ee;outline-offset:1px}',
+'.g-fixbtn{margin-left:auto;flex:none;padding:3px 10px;border-radius:999px;background:#22d3ee;color:#041421;font-weight:700;font-size:12px}',
+'.bk-empty{text-align:center;padding:48px 20px}.bk-ico{width:72px;height:72px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;background:rgba(34,211,238,.15);color:#0891b2}.bk-empty h2{margin:0 0 6px}.bk-empty .sub{max-width:460px;margin:0 auto 18px}',
+'.bk-list{display:grid;gap:8px}.bk-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line,#e2e8f0);border-radius:12px;flex-wrap:wrap}.bk-row>div{flex:1;min-width:140px}.bk-row small{display:block;color:var(--muted)}.bk-n{font-weight:700;padding:4px 8px;border-radius:8px;background:rgba(34,211,238,.15)}.bk-act{display:flex;gap:6px}.bk-strip{margin-bottom:16px}',
+'.au-hero{margin-bottom:16px}.au-h1{display:flex;gap:16px;align-items:center;justify-content:space-between}.au-h1 h2{margin:0 0 4px}.au-sw{flex:none;width:68px;height:38px;border-radius:999px;border:0;background:#94a3b8;position:relative;cursor:pointer;transition:background .2s}.au-sw i{position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 2px 6px #0003}.au-sw.on{background:#16a34a}.au-sw.on i{transform:translateX(30px)}.au-todo{margin-top:12px}.au-ok{color:#16a34a;font-weight:600;margin:0}',
+'.au-adv{margin-top:8px}.au-adv>summary{cursor:pointer;font-weight:600;padding:10px 4px;color:var(--muted)}',
+'.fz-why{margin:8px 0;font-size:13px;color:var(--muted)}.fz-why summary{cursor:pointer;font-weight:600}.fz-why ol{margin:6px 0 0 18px;padding:0}.fz-tip{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:rgba(34,211,238,.12)}.fz-sg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}',
+'[data-act="auth.obStart"][data-id="demo"],[data-ui="loadDemo"]{display:none!important}'
+].join('');document.head.appendChild(st);
+})();
+
+/* PWA : installation + service worker (enregistré au chargement) */
+(function(){
+"use strict";
+var CP=window.CP;if(!CP)return;
+var ev=null;
+function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}
+function btn(){
+ var b=document.getElementById('pwaInstall');
+ if(standalone()){if(b)b.remove();return}
+ if(!ev){if(b)b.hidden=true;return}
+ if(!b){b=document.createElement('button');b.id='pwaInstall';b.className='btn primary pwa-install';b.type='button';b.textContent='Installer l’application';b.addEventListener('click',function(){CP.installPWA()});document.body.appendChild(b)}
+ b.hidden=false;
+}
+CP.installPWA=function(){
+ if(!ev)return;var e=ev;ev=null;e.prompt();
+ (e.userChoice||Promise.resolve()).then(function(){btn()}).catch(function(){btn()});
+};
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;btn()});
+window.addEventListener('appinstalled',function(){ev=null;btn();if(CP.toast)CP.toast('ComptaPro est installée','win')});
+window.addEventListener('load',function(){
+ try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})}catch(e){}
+});
+var st=document.createElement('style');st.textContent='.pwa-install{position:fixed;right:14px;bottom:14px;z-index:60;box-shadow:0 8px 24px #0005}.pwa-install[hidden]{display:none}@media(max-width:700px){.pwa-install{bottom:76px}}';document.head.appendChild(st);
 })();
 
 </script>
