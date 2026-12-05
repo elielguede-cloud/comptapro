@@ -5434,6 +5434,7 @@ C.secRow=function(u){return u&&u.sb?'<div class="secrow"><span>'+esc(t('Compte')
 /* ---------- équipe : vraies invitations par e-mail ---------- */
 function dbRole(r){return CP.roleKey(r)}
 function modChecks(){return CP.NAV.filter(function(n){return n.id!=='dashboard'}).map(function(n){return[n.id,t(n.l)]})}
+ACT['team.copyInv']=function(){CP.copy(CP._invTxt||'')};
 ACT['team.invite']=function(){
  var u=user(),w=CP.U.ws,wi=u&&w&&(u.ws||[]).filter(function(x){return x.id===w.id})[0];
  if(!u||!w)return CP.toast(t('Ouvre un dossier pour inviter des collaborateurs.'),'err');
@@ -5446,16 +5447,30 @@ ACT['team.invite']=function(){
   fn:function(v){
    var mail=String(v.email).trim().toLowerCase();
    if(!I().EMAIL.test(mail))return t('Cette adresse e-mail n’est pas valide.');
-   if(CP.S.members.some(function(m){return (m.email||'').toLowerCase()===mail}))return t('Cette adresse e-mail est déjà dans l’équipe.');
-   var m={id:'m'+CP.uid(),name:v.name,email:mail,role:v.role,mods:v.mods,last:'—',st:'invited'};
-   CP.S.members.push(m);CP.refresh();CP.save();
+   var ex=CP.S.members.filter(function(m){return (m.email||'').toLowerCase()===mail})[0];
+   if(ex&&ex.st!=='invited')return t('Cette adresse e-mail est déjà dans l’équipe.');
+   var m=ex||{id:'m'+CP.uid(),name:v.name,email:mail,role:v.role,mods:v.mods,last:'—',st:'invited'};
+   if(!ex){CP.S.members.push(m)}else{m.role=v.role;m.mods=v.mods;m.name=v.name}
+   CP.refresh();CP.save();
+   function shareBox(){
+    var link=REDIR,txt='Bonjour '+v.name+', je t’invite à rejoindre notre dossier sur ComptaPro. Crée ton compte (ou connecte-toi) avec cette adresse e-mail : '+mail+' puis ouvre : '+link;
+    CP._invTxt=txt;
+    CP.modal('<h2>'+esc(t('Invitation enregistrée'))+'</h2><p class="sub">'+esc(tf('Ton e-mail automatique n’a pas pu partir. Envoie le lien à {0} toi-même : dès qu’il se connecte avec {1}, il rejoint le dossier.',v.name,mail))+'</p>'
+     +'<textarea class="inp" readonly rows="4">'+esc(txt)+'</textarea>'
+     +'<div class="row"><a class="btn primary" target="_blank" rel="noopener" href="mailto:'+encodeURIComponent(mail)+'?subject='+encodeURIComponent('Invitation ComptaPro')+'&body='+encodeURIComponent(txt)+'">'+esc(t('Envoyer par e-mail'))+'</a>'
+     +'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">WhatsApp</a>'
+     +'<button class="btn" data-act="team.copyInv">'+esc(t('Copier'))+'</button><button class="btn" data-close>'+esc(t('Fermer'))+'</button></div>');
+   }
    sb.functions.invoke('invite',{body:{workspace_id:w.id,email:mail,role:dbRole(v.role),redirect_to:REDIR}}).then(async function(r){
     if(r.error){
      var msg='';try{var j=await r.error.context.json();msg=j.error||''}catch(x){}
-     CP.S.members=CP.S.members.filter(function(x){return x.id!==m.id});CP.save();CP.refresh();
-     CP.toast(msg==='rate_limit'?t('Limite d’envoi d’e-mails atteinte. Réessaie plus tard.'):(msg==='forbidden'?t('Seuls les administrateurs peuvent inviter.'):t('L’e-mail n’a pas pu être envoyé. Réessaie plus tard.')),'err');return;
+     if(!ex){CP.S.members=CP.S.members.filter(function(x){return x.id!==m.id});CP.save();CP.refresh()}
+     var M={forbidden:'Seuls les administrateurs peuvent inviter.',max_users:'Le nombre maximum d’utilisateurs de ton abonnement est atteint.',subscription_expired:'Ton abonnement a expiré : renouvelle-le pour inviter.',too_many_pending:'Trop d’invitations en attente.'};
+     CP.toast(t(M[msg]||'L’invitation n’a pas pu être créée. Réessaie.'),'err');return;
     }
-    CP.log('Invitation envoyée à '+v.name);CP.toast(tf('Invitation envoyée à {0}.',mail),'win');CP.gain(10);
+    var d=r.data||{};CP.log('Invitation créée pour '+v.name);CP.gain(10);
+    if(d.sent==='none'){shareBox()}
+    else CP.toast(tf(d.sent==='magiclink'?'Cette personne a déjà un compte : lien de connexion envoyé à {0}.':'Invitation envoyée à {0}.',mail),'win');
    });
   }});
 };
