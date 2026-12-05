@@ -4230,6 +4230,7 @@ A['tax.disa']=function(){
 /* ---------- Calendrier fiscal et social ---------- */
 function calRows(){
  var S=CP.S,d=new Date(),m=CP.today().slice(0,7),due15=CP.nextDay(15),f=CP.fy(),lia=(+f.to.slice(0,4)+1)+'-03-31';
+ if(!S.entries.length&&!S.inv.length&&!(S.emps||[]).length&&!(S.pieces||[]).length)return [];
  function st(k,def){return (S.tele[k]&&S.tele[k].st)||def}
  var v=vatNums(),p=CP.payroll();
  return[
@@ -7479,8 +7480,36 @@ var ob0=A['auth.obStart'];if(ob0)A['auth.obStart']=function(id){return ob0.call(
 var E0=CP.EMPTY,D1=CP.DEF,inE=false;
 CP.DEF=function(){if(!inE&&!(CP.U&&CP.U.ws)&&!CP.U.forceDemo){inE=true;try{return CP.EMPTY()}finally{inE=false}}return D1.apply(this,arguments)};
 CP.VERSION='3.0';
-CP.EMPTY=function(){var was=inE;inE=true;var d;try{d=E0()}finally{inE=was}d.wallets=(d.wallets||[]).filter(function(w){return w.id==='w3'});d.bank=[];return d};
+CP.EMPTY=function(){var was=inE;inE=true;var d;try{d=E0()}finally{inE=was}d.wallets=(d.wallets||[]).filter(function(w){return w.id==='w3'});d.bank=[];d.pieces=[];d.decl=[];d.auto={on:{sales:true,pay:true,letter:true},map:{},rec:[],fu:{},lc:0,from:new Date().getFullYear()+'-01-01'};return d};
 var vc=document.createElement('div');vc.className='cp-ver';vc.textContent='v3.0';document.body.appendChild(vc);
+
+/* 4b. COMPTABILITÉ PLUS AUTOMATIQUE */
+function autoRef(){
+ var g=CP.U&&CP.U.g;if(!g||g.ref||g._ra||!document.getElementById('gh-ref'))return;
+ var y=(g.date||CP.today()).slice(0,4),n=1,pre=g.j+'-'+y+'-';
+ var used={};S().entries.forEach(function(e){if(e.ref)used[e.ref]=1});
+ while(used[pre+('00'+n).slice(-3)])n++;
+ g.ref=pre+('00'+n).slice(-3);g._ra=1;var i=document.getElementById('gh-ref');if(i)i.value=g.ref;
+}
+var aeT=0;
+document.addEventListener('input',function(e){
+ var d=e.target.dataset,g=CP.U&&CP.U.g;if(!g||!d||(d.gf!=='d'&&d.gf!=='c'))return;
+ if(S().settings&&S().settings.autoSaisie===false)return;
+ clearTimeout(aeT);aeT=setTimeout(function(){
+  var i=+d.gr,r=g.rows[i];if(!r||!r.acc)return;
+  var amt=nz(r.d)||nz(r.c);if(!amt)return;
+  if(g.rows.some(function(x,k){return k!==i&&(x.acc||nz(x.d)||nz(x.c))}))return;
+  var cls=r.acc.charAt(0),deb=nz(r.d)>0,ok=false;
+  if((g.j==='AC'||g.j==='OD')&&deb&&(cls==='6'||cls==='2'))ok=true;
+  if(g.j==='VT'&&!deb&&cls==='7')ok=true;
+  if(!ok){if((g.j==='BQ'||g.j==='CA')&&/^(6|7|4)/.test(r.acc)){A['g.bal']();CP.toast&&CP.toast(t('Contrepartie ajoutée automatiquement'),'info')}return}
+  if(!r.label)r.label=g.label||'';
+  if(!/^(2|6|7)/.test(r.acc))return;
+  A['g.tva'](i);A['g.bal']();
+  var lastRow=g.rows[g.rows.length-1];if(lastRow&&g.tiers)lastRow.label=g.tiers;
+  CP.toast&&CP.toast(t('Écriture complétée : TVA et tiers ajoutés automatiquement'),'win');
+ },1100);
+});
 
 /* 5. BANQUES */
 function banks(){return(S().wallets||[]).filter(function(w){return w.bank})}
@@ -7627,6 +7656,7 @@ function rnNode(root){
 }
 (CP.NAV||[]).forEach(function(x){if(x.id==='ai'){x.l='FINZORA';x.b=''}});
 var rT=0,pend=[];
+setInterval(autoRef,700);
 new MutationObserver(function(ms){
  ms.forEach(function(m){m.addedNodes.forEach(function(x){pend.push(x)});if(m.type==='characterData')pend.push(m.target)});
  clearTimeout(rT);rT=setTimeout(function(){var L=pend;pend=[];L.forEach(rnNode);decorate()},60);
