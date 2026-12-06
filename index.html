@@ -2450,7 +2450,7 @@ A['team.invite']=function(){
   fn:function(v){
    if(CP.S.members.some(function(m){return m.email.toLowerCase()===v.email.toLowerCase()}))return t('Cette adresse e-mail est déjà dans l’équipe.');
    CP.S.members.push({id:'m'+CP.uid(),name:v.name,email:v.email,role:v.role,mods:v.mods,last:'—',st:'invited'});
-   CP.log('Invitation créée pour '+v.name);CP.toast(tf('Invitation créée pour {0}. Dans cette démo, aucun e-mail réel n’est envoyé.',v.name),'win');CP.gain(10);CP.refresh();}});
+   CP.log('Invitation créée pour '+v.name);CP.toast(tf('Invitation créée pour {0}. Connecte-toi à un compte en ligne pour envoyer l’invitation par e-mail.',v.name),'win');CP.gain(10);CP.refresh();}});
 };
 A['team.edit']=function(id){
  var m=by(CP.S.members,id);if(!m)return;
@@ -2513,7 +2513,7 @@ A['tax.prep']=function(id){
 };
 A['tax.file']=function(id){
  var d=by(CP.S.decl,id);if(!d)return;var amt=d.live?CP.vat().due:d.amt;
- CP.confirm({title:tf('Déposer {0} ?',d.label+' '+d.period),text:tf('{0} seront prélevés sur « {1} ». Dans cette démo, aucun dépôt réel n’est effectué.',CP.money(amt),CP.S.wallets[0].name),yes:t('Déposer et payer'),fn:function(){
+ CP.confirm({title:tf('Déposer {0} ?',d.label+' '+d.period),text:tf('ComptaPro n’envoie rien à l’administration : fais le dépôt officiel sur le portail, puis confirme ici. Le paiement de {0} sera enregistré sur « {1} ».',CP.money(amt),CP.S.wallets[0].name),yes:t('Marquer comme déposée et payée'),fn:function(){
   CP.closeModal();if(amt>0&&!payFrom(amt,'Paiement '+d.label+' '+d.period))return;
   d.amt=amt;d.st='filed';CP.log('Déclaration déposée : '+d.label+' '+d.period);CP.toast(t('Déclaration déposée et payée'),'win');CP.burst();CP.gain(20);CP.refresh()}});
 };
@@ -2524,7 +2524,7 @@ A['tax.export']=function(){
 };
 V.tax=function(){
  var S=CP.S,v=CP.vat(),h=CP.head('tax','TVA, déclarations et échéances. Taux et dates se règlent selon ton pays.',CP.btn('Exporter pour le comptable','tax.export',{i:'download'})+CP.btn('Préparer la déclaration','tax.prep',{k:'primary',i:'check'}));
- h+=CP.banner('info',esc(t('Données d’exemple : les taux, formulaires et dates limites doivent être adaptés à la réglementation du pays concerné.')));
+ h+=CP.banner('info',esc(t('Vérifie les taux, formulaires et dates limites avec la réglementation en vigueur avant tout dépôt.')));
  h+='<div class="tiles">'+CP.tile('up','','TVA collectée',CP.mEl(v.collected))+CP.tile('down','v','TVA déductible',CP.mEl(v.deductible))+CP.tile('percent','w','TVA à payer',CP.mEl(v.due),tf('Avant le {0}',CP.dfmt(v.next)),'warn')+CP.tile('percent','p','Taux appliqué','<span>'+v.rate+' %</span>')+'</div>';
  h+='<div class="grid-2 even">'+CP.card('Taux de TVA','<div class="seg" role="group" aria-label="'+esc(t('Taux de TVA'))+'">'+[0,9,18].map(function(r){return '<button data-act="tax.rate" data-id="'+r+'" aria-pressed="'+(S.vatRate===r)+'">'+r+' %</button>'}).join('')+'</div><p class="hint" style="margin-top:10px">'+esc(t('Le taux choisi recalcule la TVA collectée, déductible et à payer.'))+'</p>')
   +CP.card('Calculateur de TVA','<div class="field"><label for="vatIn">'+esc(t('Montant hors taxes'))+' ('+CP.curLabel()+')</label><input class="inp" id="vatIn" type="number" step="any" inputmode="decimal" data-calc="vat" placeholder="100000"></div><div id="vatOut" style="margin-top:12px">'+CP.vatCalcHtml('')+'</div>')+'</div>';
@@ -2634,7 +2634,7 @@ CP.ocrFill=function(){
 A['exp.new']=function(){
  var P=CP.U.expPre||{};CP.U.expPre=null;
  var S=CP.S,me=S.members.filter(function(m){return m.name===S.settings.name})[0];
- CP.form({title:'Nouvelle note de frais',pre:'<div class="banner info"><p><span id="ocrOut">'+esc(P.msg||t('Scanne un reçu pour remplir la note automatiquement (simulation de la lecture OCR).'))+'</span></p><button type="button" class="btn sm" data-ocr>'+ic('scan',16)+esc(t('Scanner un reçu'))+'</button></div>',fields:[
+ CP.form({title:'Nouvelle note de frais',pre:'',fields:[
   {k:'who',l:'Employé',t:'select',o:S.members.map(function(m){return[m.name,m.name]}),v:me?me.name:S.members[0].name},{k:'date',l:'Date',t:'date',req:true,v:P.date||CP.today()},
   {k:'cat',l:'Catégorie',t:'select',o:CP.CATS.map(function(c){return[c,t(c)]}),v:P.cat},{k:'proj',l:'Projet',t:'select',o:[['—','—']].concat(S.projects.map(function(p){return[p.name,p.name]}))},
   {k:'amt',l:'Montant',t:'money',req:true,min:0.01,w:true,v:P.amt?CP.fromXOF(P.amt):undefined}],
@@ -2948,7 +2948,7 @@ function onTx(x){return Math.round(x)}
 A['momo.link']=function(pre){
  var free=Object.keys(MM).filter(function(o){return !acc(o)});
  if(!free.length)return CP.toast(t('Les quatre opérateurs sont déjà connectés.'),'info');
- CP.form({title:'Connecter un opérateur',sub:'Liaison manuelle : saisis le numéro du compte et son solde actuel. Les opérations s’enregistrent ou s’importent ensuite.',ok:'Connecter',fields:[
+ CP.form({title:'Ajouter un compte Mobile Money',sub:'Saisis le numéro du compte et son solde actuel. Tu enregistres ou importes ensuite tes opérations (aucune connexion automatique à l’opérateur).',ok:'Ajouter',fields:[
   {k:'op',l:'Opérateur',t:'select',o:free.map(function(o){return[o,MM[o].n]}),v:free.indexOf(pre)>-1?pre:free[0],w:true},
   {k:'phone',l:'Numéro du compte',req:true,ph:'07 00 00 00 00'},
   {k:'bal',l:'Solde actuel',t:'money',v:0,min:0}],
@@ -2956,7 +2956,7 @@ A['momo.link']=function(pre){
    var d=v.phone.replace(/[^\d+ ]/g,'');if(d.replace(/\D/g,'').length<8)return t('Le numéro doit contenir au moins 8 chiffres.');
    var w={id:'w'+CP.uid(),name:MM[v.op].n,type:'pro',bal:v.bal||0,color:MM[v.op].c,op:v.op};
    CP.S.wallets.push(w);CP.S.momoAcc.push({op:v.op,phone:d,wid:w.id});
-   CP.log('Mobile Money connecté : '+MM[v.op].n);CP.toast(tf('{0} connecté',MM[v.op].n),'win');CP.gain(10);CP.refresh()}});
+   CP.log('Mobile Money connecté : '+MM[v.op].n);CP.toast(tf('{0} ajouté',MM[v.op].n),'win');CP.gain(10);CP.refresh()}});
 };
 A['momo.unlink']=function(op){
  var a=acc(op);if(!a)return;
@@ -2983,7 +2983,7 @@ A['momo.new']=function(pre){
 A['momo.import']=function(){
  var l=linked();if(!l.length){CP.toast(t('Connecte d’abord un opérateur.'),'info');return A['momo.link']()}
  var a=CP.ago,sample=[a(1)+';Paiement client;50000;'+l[0],a(2)+';Transfert fournisseur;-20000;'+l[0]].join('\n');
- CP.form({title:'Importer des opérations',sub:'Une ligne par opération : date (AAAA-MM-JJ);libellé;montant en FCFA (négatif pour une sortie);opérateur (wave, orange, mtn, moov).',ok:'Importer',fields:[{k:'csv',l:'Lignes à importer',t:'textarea',req:true,w:true,v:sample}],fn:function(v){
+ CP.form({title:'Importer des opérations',sub:'Une ligne par opération : date (AAAA-MM-JJ);libellé;montant en FCFA (négatif pour une sortie);opérateur (wave, orange, mtn, moov).',ok:'Importer',fields:[{k:'csv',l:'Lignes à importer',t:'textarea',req:true,w:true,v:''}],fn:function(v){
   var n=0,bad=0,dup=0,S=CP.S;
   v.csv.split(/\r?\n/).forEach(function(ln){
    if(!ln.trim())return;var p=ln.split(';').map(function(x){return x.trim()}),amt=parseFloat((p[2]||'').replace(',','.')),op=(p[3]||(l.length===1?l[0]:'')).toLowerCase();
@@ -3914,6 +3914,7 @@ function pieceDocHtml(p){
  return '<div class="pdoc" data-pdoc="'+esc(p.id)+'"><div class="empty">'+esc(t('Chargement…'))+'</div></div>';
 }
 function ocrChips(p){
+ return '';
  var o=CP.fakeOcr(p),ch=[];
  if(o.no)ch.push(['no',o.no,o.no]);ch.push(['date',o.date,CP.dfmt(o.date)]);if(o.amt)ch.push(['ttc',o.amt,money(o.amt)]);
  return '<div class="ocr"><small>'+esc(t('Valeurs lues dans le nom du fichier (lecture automatique simulée) – clique pour insérer'))+'</small><div class="chips">'+ch.map(function(c){return '<button type="button" class="chip pv" data-pv="'+c[0]+'" data-v="'+esc(c[1])+'">'+esc(c[2])+'</button>'}).join('')+'</div></div>';
@@ -4038,9 +4039,9 @@ V.inbox=function(){
  var h=CP.head('inbox','Dépose tes factures d’achat : elles sont rangées ici avant la saisie. Aperçu sans téléchargement.',CP.btn('Photographier un reçu','inbox.cam',{i:'phone'})+CP.btn('Déposer une pièce','inbox.add',{k:'primary',i:'upload'}));
  h+='<div class="tiles">'+CP.tile('scan','','À traiter','<span>'+nw.length+'</span>',nw.length?t('À saisir'):t('Tout est traité'),nw.length?'down':'up')+CP.tile('check','g','Traitées','<span>'+(ps.length-nw.length)+'</span>')+CP.tile('mail','w','Reçues par e-mail','<span>'+ps.filter(function(p){return p.src==='mail'}).length+'</span>')+CP.tile('phone','v','Photos mobile','<span>'+ps.filter(function(p){return p.src==='mobile'||p.src==='wa'}).length+'</span>')+'</div>';
  h+='<div class="grid-2 even"><section class="card"><div class="card-head"><h2>'+esc(t('Glisser-déposer'))+'</h2></div><div class="dropzone" id="dz" tabindex="0" role="button" data-act="inbox.add" aria-label="'+esc(t('Déposer une pièce'))+'">'+ic('upload',28)+'<b>'+esc(t('Dépose un PDF, une photo JPEG ou PNG ici'))+'</b><small>'+esc(t('ou clique pour choisir un fichier · 10 Mo maximum'))+'</small></div></section>'
-  +'<section class="card"><div class="card-head"><h2>'+esc(t('Autres canaux'))+'</h2></div><div class="chan"><div class="chan-i">'+ic('mail',18)+'<div><b>'+esc(t('Adresse e-mail dédiée'))+'</b><code class="mono">'+esc(mailAddr())+'</code></div><button class="btn sm" data-act="inbox.copy">'+ic('copy',16)+esc(t('Copier'))+'</button></div>'
-  +'<div class="chan-i">'+ic('phone',18)+'<div><b>'+esc(t('Capture mobile / WhatsApp'))+'</b><small>'+esc(t('Photographie un ticket depuis ton smartphone.'))+'</small></div><button class="btn sm" data-act="inbox.cam">'+esc(t('Photo'))+'</button></div>'
-  +'<p class="hint">'+esc(t('Dans cette maquette, aucun e-mail ni message WhatsApp n’est réellement reçu : utilise les boutons de simulation pour voir le résultat.'))+'</p><div class="actions"><button class="btn sm" data-act="inbox.sim" data-id="mail">'+esc(t('Simuler un e-mail transféré'))+'</button><button class="btn sm" data-act="inbox.sim" data-id="wa">'+esc(t('Simuler un envoi WhatsApp'))+'</button></div></div></section></div>';
+  +'<section class="card"><div class="card-head"><h2>'+esc(t('Autres canaux'))+'</h2></div><div class="chan">'
+  +'<div class="chan-i">'+ic('phone',18)+'<div><b>'+esc(t('Photo depuis le téléphone'))+'</b><small>'+esc(t('Photographie un ticket depuis ton smartphone.'))+'</small></div><button class="btn sm" data-act="inbox.cam">'+esc(t('Photo'))+'</button></div>'
+  +'<p class="hint">'+esc(t('Dépose un fichier ou photographie ta pièce : elle est rangée ici avant la saisie.'))+'</p></div></section></div>';
  h+=CP.card('Pièces',CP.table('inbox',{
   sort:['date',-1],empty:'Aucune pièce. Dépose la première facture !',rows:function(){return S.pieces},
   chips:[['all','Toutes'],['new','À traiter'],['done','Traitées']],chip:function(r,v){return v==='new'?r.st!=='done':r.st==='done'},
@@ -5247,7 +5248,9 @@ C.pushNow=function(){
 };
 var f1=CP.flush;CP.flush=function(){try{if(user()&&CP.U.ws&&dirty[CP.U.ws.id])C.pushNow()}catch(e){}return f1.apply(this,arguments)};
 var roWarn=false;
+var CFp={};
 async function pushWs(u,w,str){
+ if(CFp[w.id]){var md0=$('#modal');if(md0&&md0.hidden){delete CFp[w.id];conflict(u,w,str)}return}
  var sy=u.sync[w.id]=u.sync[w.id]||{},h=fnv(str);
  if(sy.rev!=null&&sy.h===h){dirty[w.id]=false;try{localStorage.removeItem('cp-dirty-'+w.id)}catch(e){}state('synced');return}
  pushing[w.id]=true;
@@ -5274,14 +5277,70 @@ async function pushWs(u,w,str){
  }
  finally{pushing[w.id]=false}
 }
+/* ---------- conflits : détection (révision), fusion par identifiant, choix explicite ---------- */
+function isIdArr(a){return Array.isArray(a)&&a.length&&a.every(function(x){return x&&typeof x==='object'&&x.id!=null})}
+function mergeWs(mine,theirs){
+ var out=JSON.parse(JSON.stringify(theirs)),st={mine:0,theirs:0,clash:0,list:[]};
+ Object.keys(mine).forEach(function(k){
+  var a=mine[k],b=theirs[k];
+  if(isIdArr(a)&&(b===undefined||isIdArr(b)||(Array.isArray(b)&&!b.length))){
+   b=b||[];var idx={};b.forEach(function(x){idx[x.id]=x});var res=b.slice();
+   a.forEach(function(x){
+    if(!(x.id in idx)){res.push(x);st.mine++}
+    else if(JSON.stringify(x)!==JSON.stringify(idx[x.id])){st.clash++;if(st.list.length<8)st.list.push(k+' · '+x.id)}
+   });
+   st.theirs+=b.filter(function(x){return !a.some(function(y){return y.id===x.id})}).length;
+   out[k]=res;
+  }
+ });
+ return {data:out,st:st};
+}
 async function conflict(u,w,str){
  var sy=u.sync[w.id],r=await sb.from('workspaces').select('data,rev').eq('id',w.id).maybeSingle();
  if(r.error||!r.data){state('error');CP.toast(t('Ce dossier n’est plus accessible.'),'err');return}
  if(r.data.rev<=sy.rev){state('error');if(!roWarn){roWarn=true;CP.toast(t('Lecture seule : tu n’as pas le droit de modifier ce dossier.'),'err')}return}
- wr(wk(w.id)+'-bak',str);var s=JSON.stringify(r.data.data);wr(wk(w.id),s);sy.rev=r.data.rev;sy.h=fnv(s);dirty[w.id]=false;
- if(CP.U.ws&&CP.U.ws.id===w.id){CP.U.ws=null;A.open(w.id)}
- CP.toast(t('Un collaborateur venait de modifier ce dossier : sa version a été chargée (ta copie est gardée en secours).'),'info');state('synced');
+ var mine=JSON.parse(str),m=mergeWs(mine,r.data.data);
+ CFp[w.id]={u:u,w:w,str:str,theirs:r.data,merged:m};
+ state('pending');
+ var st=m.st;
+ CP.modal('<h2>'+esc(t('Un collaborateur a modifié ce dossier en même temps'))+'</h2>'
+  +'<p class="sub">'+esc(t('Rien n’est perdu : choisis comment continuer. Les deux versions restent dans l’historique.'))+'</p>'
+  +'<ul class="sub" style="margin:8px 0 14px 18px"><li>'+esc(tf('{0} élément(s) ajouté(s) par toi',st.mine))+'</li><li>'+esc(tf('{0} élément(s) ajouté(s) par ton collègue',st.theirs))+'</li><li>'+esc(tf('{0} élément(s) modifié(s) des deux côtés',st.clash))+(st.list.length?' <small>('+esc(st.list.join(', '))+')</small>':'')+'</li></ul>'
+  +'<div class="stack"><button class="btn pri" data-act="sync.merge">'+esc(t('Fusionner les deux (recommandé)'))+'</button><small class="sub">'+esc(t('Garde tout ce qui a été ajouté ; pour un même élément modifié des deux côtés, la version de ton collègue est retenue et la tienne est gardée en secours.'))+'</small>'
+  +'<button class="btn" data-act="sync.mine">'+esc(t('Garder ma version'))+'</button><small class="sub">'+esc(t('Remplace la version du collègue (elle reste récupérable dans l’historique).'))+'</small>'
+  +'<button class="btn" data-act="sync.theirs">'+esc(t('Garder la version du collègue'))+'</button><small class="sub">'+esc(t('Ta copie est gardée en secours sur cet appareil.'))+'</small></div>');
 }
+function cfTake(){var w=CP.U.ws,c=w&&CFp[w.id];if(!c)return null;delete CFp[w.id];CP.closeModal();return c}
+function cfApply(c,dataStr,keepDirty){
+ var u=c.u,w=c.w,sy=u.sync[w.id];
+ wr(wk(w.id)+'-bak',c.str);wr(wk(w.id),dataStr);sy.rev=c.theirs.rev;sy.h=null;
+ dirty[w.id]=!!keepDirty;try{keepDirty?localStorage.setItem('cp-dirty-'+w.id,'1'):localStorage.removeItem('cp-dirty-'+w.id)}catch(e){}
+ if(!keepDirty)sy.h=fnv(dataStr);
+ I().sv();CP.U.ws=null;A.open(w.id);
+ if(keepDirty)setTimeout(function(){C.pushNow()},800);else state('synced');
+}
+ACT['sync.theirs']=function(){var c=cfTake();if(!c)return;cfApply(c,JSON.stringify(c.theirs.data),false);CP.toast(t('Version du collègue chargée (ta copie est gardée en secours).'),'info')};
+ACT['sync.mine']=function(){var c=cfTake();if(!c)return;cfApply(c,c.str,true);CP.toast(t('Ta version est en cours d’enregistrement.'),'win')};
+ACT['sync.merge']=function(){var c=cfTake();if(!c)return;var d=c.merged.data;try{d.audit=d.audit||[]}catch(e){}cfApply(c,JSON.stringify(d),true);CP.toast(t('Versions fusionnées. Vérifie le résultat.'),'win')};
+/* ---------- historique des versions et restauration (administrateur) ---------- */
+function hdate(s){try{return new Date(s).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}catch(e){return s}}
+ACT['hist.open']=async function(){
+ var w=CP.U.ws;if(!w)return;
+ var r=await sb.from('workspace_versions').select('id,rev,saved_by_email,reason,created_at').eq('workspace_id',w.id).order('id',{ascending:false}).limit(40);
+ if(r.error)return CP.toast(t('Historique indisponible pour ton rôle.'),'err');
+ var rows=(r.data||[]).map(function(v){return '<tr><td>'+esc(hdate(v.created_at))+'</td><td>'+esc(v.saved_by_email||'—')+'</td><td>'+esc(v.reason==='update'?t('Modification'):t('Avant restauration'))+'</td><td><button class="btn sm" data-act="hist.restore" data-id="'+v.id+'">'+esc(t('Restaurer'))+'</button></td></tr>'}).join('');
+ CP.modal('<h2>'+esc(t('Historique des versions'))+'</h2><p class="sub">'+esc(t('Chaque version est l’état du dossier juste avant une modification. Restaurer crée une nouvelle version : rien n’est détruit.'))+'</p>'+(rows?'<div class="tablewrap" style="max-height:50vh;overflow:auto"><table class="mini"><thead><tr><th>Date</th><th>Auteur</th><th>Type</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="sub">'+esc(t('Aucune version enregistrée pour le moment.'))+'</p>')+'<div class="row wrap"><button class="btn" data-close>'+esc(t('Fermer'))+'</button></div>');
+};
+ACT['hist.restore']=function(id){
+ CP.confirm({title:t('Restaurer cette version ?'),text:t('Le dossier reviendra à cet état pour tous les utilisateurs. La version actuelle reste dans l’historique.'),yes:t('Restaurer'),fn:async function(){
+  var u=user(),w=CP.U.ws;if(!u||!w)return;
+  var r=await sb.rpc('restore_workspace_version',{vid:+id});
+  if(r.error)return CP.toast(/role_forbidden/.test(r.error.message||'')?t('Seul un administrateur peut restaurer.'):/fne_locked/.test(r.error.message||'')?t('Restauration refusée : une facture certifiée serait modifiée.'):t('La restauration a échoué.'),'err');
+  var q=await sb.from('workspaces').select('data,rev').eq('id',w.id).maybeSingle();
+  if(q.data){var s=JSON.stringify(q.data.data);var sy=u.sync[w.id];wr(wk(w.id)+'-bak',JSON.stringify(CP.S));wr(wk(w.id),s);sy.rev=q.data.rev;sy.h=fnv(s);dirty[w.id]=false;I().sv();CP.U.ws=null;A.open(w.id)}
+  CP.closeModal();CP.toast(t('Version restaurée.'),'win');
+ }});
+};
 /* ---------- temps réel : un collaborateur modifie le même dossier ---------- */
 var chan=null;
 function watch(w){
@@ -5422,7 +5481,7 @@ ACT['auth.logout']=A.logout;
 /* ---------- profil et sécurité ---------- */
 C.profileHtml=function(u){
  if(!u||!u.sb)return '';
- return '<div class="set-sec"><h3>'+esc(t('Compte en ligne'))+'</h3><p class="hint">'+CP.pill('good',t('Synchronisé'))+' '+esc(t('Tes dossiers sont enregistrés en ligne et disponibles sur tous tes appareils.'))+'</p><div class="fgrid"><div class="field"><label for="sbNewPw">'+esc(t('Nouveau mot de passe'))+'</label><input class="inp" id="sbNewPw" type="password" autocomplete="new-password"></div></div><div class="ferr" id="sbPwErr" hidden></div><div class="actions"><button class="btn sm" data-act="sb.pw">'+esc(t('Changer le mot de passe'))+'</button></div></div>';
+ return '<div class="set-sec"><h3>'+esc(t('Compte en ligne'))+'</h3><p class="hint">'+CP.pill('good',t('Synchronisé'))+' '+esc(t('Tes dossiers sont enregistrés en ligne et disponibles sur tous tes appareils.'))+'</p><div class="fgrid"><div class="field"><label for="sbNewPw">'+esc(t('Nouveau mot de passe'))+'</label><input class="inp" id="sbNewPw" type="password" autocomplete="new-password"></div></div><div class="ferr" id="sbPwErr" hidden></div><div class="actions"><button class="btn sm" data-act="sb.pw">'+esc(t('Changer le mot de passe'))+'</button></div></div><div class="set-sec"><h3>'+esc(t('Historique des versions'))+'</h3><p class="hint">'+esc(t('Retrouve et restaure une ancienne version du dossier (administrateur).'))+'</p><div class="actions"><button class="btn sm" data-act="hist.open">'+esc(t('Voir l’historique'))+'</button></div></div>';
 };
 ACT['sb.pw']=async function(){
  var u=user(),e=$('#sbPwErr'),p=($('#sbNewPw')||{}).value||'';function bad(m){e.hidden=false;e.textContent=m}
@@ -7399,7 +7458,7 @@ var R2=[
  [/salaire|\bpaie\b|remuneration|personnel/,'661'],[/cnps|cotisation sociale|charges sociales/,'664'],
  [/capital|apport/,'101'],[/emprunt|pret bancaire/,'162'],[/amortissement/,'681'],
  [/ordinateur|laptop|imprimante|serveur|materiel informatique/,'2183'],[/vehicule|voiture|camion|\bmoto\b/,'245'],[/mobilier|chaise|armoire/,'244'],[/machine|equipement|outillage/,'241'],
- [/vente|chiffre d.affaires|prestation de service/,'706'],[/marchandise|achat de stock/,'601'],
+ [/vente.{0,12}(marchandise|produit|article|stock)|marchandise.{0,12}vendue/,'701'], [/vente|chiffre d.affaires|prestation de service/,'706'],[/marchandise|achat de stock/,'601'],
  [/publicite|\bpub\b|facebook ads|communication|marketing/,'627'],[/honoraire|comptable|avocat|expert/,'632'],[/deplacement|voyage|mission|hotel/,'618'],
  [/impot|taxe|patente|\bdgi\b/,'641'],[/entretien|reparation|maintenance/,'624'],[/formation/,'633']
 ];
@@ -7691,6 +7750,66 @@ var st=document.createElement('style');st.textContent=['.cp-ver{position:fixed;l
 '.fz-why{margin:8px 0;font-size:13px;color:var(--muted)}.fz-why summary{cursor:pointer;font-weight:600}.fz-why ol{margin:6px 0 0 18px;padding:0}.fz-tip{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:rgba(34,211,238,.12)}.fz-sg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}',
 '[data-act="auth.obStart"][data-id="demo"],[data-ui="loadDemo"]{display:none!important}'
 ].join('');document.head.appendChild(st);
+})();
+
+/* ===== Mobile Money : état des connecteurs, notifications reçues, rapprochement. AUCUNE transaction simulée. ===== */
+(function(){"use strict";
+var CP=window.CP,ACT=CP.ACT,esc=CP.esc,t=function(s){return CP.t(s)},tf=CP.tf;
+var OPS=[['orange','Orange Money'],['mtn','MTN MoMo'],['moov','Moov Money'],['wave','Wave']];
+var ST={conn:{},ev:[],loaded:false,err:''};
+function sb(){return CP.sb&&CP.sb.client}
+async function load(){
+ var w=CP.U.ws;if(!sb()||!w){ST.loaded=true;return}
+ try{
+  var a=await sb().from('mm_connectors').select('operator,status').eq('workspace_id',w.id);
+  var b=await sb().from('mm_events').select('id,operator,event_type,amount,currency,external_ref,occurred_at,status,matched_entry,created_at').eq('workspace_id',w.id).order('id',{ascending:false}).limit(50);
+  ST.conn={};(a.data||[]).forEach(function(r){ST.conn[r.operator]=r.status});ST.ev=b.data||[];ST.err=(a.error||b.error)?t('Lecture impossible pour ton rôle.'):'';
+ }catch(e){ST.err=t('Hors ligne : état indisponible.')}
+ ST.loaded=true;var h1=document.querySelector('.page-head h1');if(h1&&/Mobile Money/.test(h1.textContent))CP.render(false);
+}
+function label(s){return s==='live'?['good','Opérationnel']:s==='configured'?['warn','Configuré, en attente de tests réels']:['', 'Non opérationnel']}
+CP.V.mm=function(){
+ if(!ST.loaded)load();
+ var h=CP.head('mm','Réception des paiements Mobile Money, vérification des notifications et rapprochement avec ta comptabilité.');
+ h+='<section class="card"><div class="card-head"><div><h2>'+esc(t('Connecteurs par opérateur'))+'</h2><p class="hint">'+esc(t('Un connecteur ne devient « opérationnel » qu’après obtention des accès officiels de l’opérateur et des tests réels. Aucune transaction n’est simulée dans ComptaPro.'))+'</p></div></div><div class="stack">'
+ +OPS.map(function(o){var s=ST.conn[o[0]]||'not_configured',l=label(s);return '<div class="cc '+(s==='live'?'ok':'bad')+'"><div><b>'+esc(o[1])+'</b><small>'+esc(s==='live'?t('Les notifications vérifiées arrivent ci-dessous.'):t('Accès officiel à obtenir auprès de l’opérateur (contrat marchand / API). Rien n’est reçu pour le moment.'))+'</small></div>'+CP.pill(l[0]||'warn',t(l[1]))+'</div>'}).join('')
+ +'</div></section>';
+ var rows=ST.ev.map(function(e){return '<tr><td>'+esc(CP.dfmt((e.occurred_at||e.created_at||'').slice(0,10)))+'</td><td>'+esc(e.operator)+'</td><td>'+esc(e.event_type)+'</td><td class="num">'+esc(CP.money(e.amount))+'</td><td>'+esc(e.external_ref||'—')+'</td><td>'+(e.status==='received'?'<button class="btn sm" data-act="mm.match" data-id="'+e.id+'">'+esc(t('Rapprocher'))+'</button> <button class="btn sm" data-act="mm.ignore" data-id="'+e.id+'">'+esc(t('Ignorer'))+'</button>':esc(e.status==='matched'?t('Rapproché')+' · '+(e.matched_entry||''):t('Ignoré')))+'</td></tr>'}).join('');
+ h+=CP.card('Notifications reçues',(ST.err?'<p class="hint">'+esc(ST.err)+'</p>':'')+(rows?'<div class="tablewrap"><table class="mini"><thead><tr><th>Date</th><th>Opérateur</th><th>Type</th><th>Montant</th><th>Réf. opérateur</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="sub">'+esc(t('Aucune notification vérifiée reçue. Cette liste se remplira seulement quand un connecteur officiel sera actif.'))+'</p>'));
+ return h;
+};
+ACT['mm.match']=function(id){
+ CP.form({title:'Rapprocher avec une écriture',sub:'Indique le N° de l’écriture comptable qui correspond à ce paiement.',fields:[{k:'e',l:'N° de l’écriture',req:true,ph:'EC-0001'}],fn:function(v){
+  var ref=String(v.e).trim();if(!(CP.S.entries||[]).some(function(e){return e.id===ref}))return t('Cette écriture n’existe pas.');
+  sb().rpc('mm_reconcile',{ev:+id,entry_ref:ref,ignore:false}).then(function(r){
+   if(r.error)return CP.toast(t('Rapprochement refusé.'),'err');CP.toast(t('Paiement rapproché.'),'win');ST.loaded=false;CP.render(false)});
+ }});
+};
+ACT['mm.ignore']=async function(id){var r=await sb().rpc('mm_reconcile',{ev:+id,entry_ref:'',ignore:true});if(r.error)return CP.toast(t('Action refusée.'),'err');ST.loaded=false;CP.render(false)};
+CP.addNav({id:'mm',l:'Mobile Money',i:'wallet'},'wallets',['Comptable']);
+})();
+
+/* ===== Récupération de compte : message clair quand le lien reçu par e-mail est expiré ou déjà utilisé ===== */
+(function(){"use strict";
+var CP=window.CP;
+function params(){
+ var s=(location.hash||'').replace(/^#/,'')+'&'+(location.search||'').replace(/^\?/,''),o={};
+ s.split('&').forEach(function(p){var k=p.split('=');if(k[0])o[decodeURIComponent(k[0])]=decodeURIComponent((k[1]||'').replace(/\+/g,' '))});return o;
+}
+CP.recoveryNotice=function(){
+ var o=params();if(!o.error&&!o.error_code)return '';
+ var c=o.error_code||'';
+ return /otp_expired|expired/i.test(c+' '+(o.error_description||''))
+  ?'Ce lien a expiré ou a déjà été utilisé. Pour des raisons de sécurité, chaque lien ne marche qu’une seule fois : demande un nouveau lien avec « Mot de passe oublié ».'
+  :'Ce lien n’est pas valide. Demande un nouveau lien avec « Mot de passe oublié ».';
+};
+function run(){
+ var m=CP.recoveryNotice();if(!m)return;
+ try{history.replaceState(null,'',location.pathname)}catch(e){}
+ CP.recoveryMsg=m;
+ var n=0,iv=setInterval(function(){n++;if(CP.toast){CP.toast(CP.t?CP.t(m):m,'err');clearInterval(iv)}else if(n>20)clearInterval(iv)},400);
+}
+if(document.readyState==='complete')run();else window.addEventListener('load',run);
 })();
 
 /* PWA : installation + service worker (enregistré au chargement) */
