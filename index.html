@@ -1024,6 +1024,31 @@ body:has(#modal:not([hidden])) .toasts{right:auto;left:20px;align-items:flex-sta
 .rk-ok{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
 
 </style>
+<style id="cp-frame">
+/* Cadre professionnel : l'application reste centrée et alignée sur grand écran */
+@media (min-width:1101px){
+  html body .app{max-width:1440px;margin-inline:auto}
+  html body #view{max-width:none;padding:22px 28px 48px}
+  html body .top{margin:14px 28px 0}
+}
+@media (min-width:901px){
+  html body .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  html body .tiles>.tile:last-child:nth-child(3n+2){grid-column:span 2}
+  html body .tiles>.tile:last-child:nth-child(3n+1){grid-column:span 3}
+}
+@media (min-width:901px) and (max-width:1399px){
+  html body .top{gap:6px;padding-right:10px}
+  html body .tabs2{margin:0 2px;flex:0 1 auto;min-width:0}
+  html body .tabs2 button{padding:8px 11px;font-size:13.5px}
+}
+@media (min-width:901px) and (max-width:1180px){
+  html body .brand2>b{display:none}
+  html body .tabs2 button{padding:8px 9px;font-size:13px}
+  html body .top{margin:12px 16px 0}
+  html body #view{padding:20px 16px 48px}
+}
+</style>
+
 <div class="app" id="app" data-collapsed="false" data-drawer="closed">
   <aside class="side" id="side" aria-label="Navigation principale">
     <div class="brand">
