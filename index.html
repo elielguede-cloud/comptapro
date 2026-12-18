@@ -8094,7 +8094,7 @@ html:not([data-lg="off"]) body{background:transparent!important}
 /* Titres dynamiques : apparition mot par mot, dégradé animé, pastille date/heure en direct */
 (function(){
  function words(h){
-  if(h.getAttribute('data-dh'))return;h.setAttribute('data-dh','1');var n=0;
+  if(h.getAttribute('data-dh'))return;h.setAttribute('data-dh','1');var n=0,tx=h.textContent.trim();if(tx===window.__dhLast)h.classList.add('dh-still');else window.__dhLast=tx;
   (function walk(node){
    Array.prototype.slice.call(node.childNodes).forEach(function(c){
     if(c.nodeType===3){
@@ -8107,7 +8107,7 @@ html:not([data-lg="off"]) body{background:transparent!important}
  }
  function live(h){
   if(!h.classList.contains('hello')||!h.parentNode||h.parentNode.querySelector('.dh-live'))return;
-  var d=document.createElement('div');d.className='dh-live';d.innerHTML='<i class="d"></i><span></span>';
+  var d=document.createElement('div');d.className='dh-live'+(h.classList.contains('dh-still')?' dh-still':'');d.innerHTML='<i class="d"></i><span></span>';
   h.insertAdjacentElement('afterend',d);tick();
  }
  function tick(){
@@ -8116,7 +8116,58 @@ html:not([data-lg="off"]) body{background:transparent!important}
   Array.prototype.forEach.call(document.querySelectorAll('.dh-live span'),function(e){e.innerHTML=dt+' · <b>'+tm+'</b>'});
  }
  var q=0;function scan(){q=0;Array.prototype.forEach.call(document.querySelectorAll('h1'),function(h){words(h);live(h)})}
- new MutationObserver(function(){if(!q)q=requestAnimationFrame(scan)}).observe(document.documentElement,{childList:true,subtree:true});
+ new MutationObserver(function(){if(!q)q=setTimeout(scan,150)}).observe(document.documentElement,{childList:true,subtree:true});
  setInterval(tick,20000);scan();
+})();
+</script>
+<style id="perf-glass">
+/* ===== Optimisation : fluidité ===== */
+/* fond fixe sur sa propre couche (pas de repaint au défilement) */
+html:not([data-lg="off"]){background:var(--bg)!important}
+html:not([data-lg="off"])::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);background:
+ radial-gradient(900px 620px at 8% -5%,color-mix(in srgb,var(--acc) 42%,transparent),transparent 62%),
+ radial-gradient(820px 640px at 100% 15%,rgba(96,140,255,.30),transparent 62%),
+ radial-gradient(900px 700px at 45% 115%,rgba(255,120,200,.22),transparent 62%)}
+:root:not([data-lg="off"]){--lg-blur:blur(16px) saturate(140%);--lg-tint:color-mix(in srgb,var(--panel) 66%,transparent)}
+:root[data-mode="dark"]:not([data-lg="off"]),:root[data-theme="dark"]:not([data-lg="off"]){--lg-tint:color-mix(in srgb,var(--panel) 62%,transparent)}
+/* le flou ne reste que sur les couches qui passent au-dessus d'un contenu */
+:root:root:root:not([data-lg="off"]) :is(.card,.tile,.wcard,.hero,.seg,.jobs>*,.alert,.banner,.cc,.cmd-box,.msg.ai,.pview,.quest,.reco,.wsrow,.set-sec,.acdrop,.job,.wschip,.xpchip,.ib,.g-al,.g-grid,.g-opt,.sugg button,.ra,.vr,.chk,.fs-row,.tot-bar,.vt-h,.g-hd,kbd,.inp,.search-in input,.searchbox,select,textarea,.btn,.chip,.sw,.side,.bottom){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root:root:root:not([data-lg="off"]) :is(th,.tablewrap thead th,.tablewrap th:first-child,.tablewrap td:first-child,.tablewrap tbody td:first-child){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--panel) 90%,transparent)!important}
+:root:root:root:not([data-lg="off"]) :is(.top,.drawer,.sheet,.pop,.toast){-webkit-backdrop-filter:var(--lg-blur)!important;backdrop-filter:var(--lg-blur)!important}
+:root:root:root:not([data-lg="off"]) :is(.modal,.dscrim){-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important}
+:root:root:root:not([data-lg="off"]) :is(.card,.tile,.wcard,.hero,.btn,.chip){box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px -14px rgba(10,20,50,.35)!important}
+:root:not([data-lg="off"]) .card:hover{transform:none}
+:root:not([data-lg="off"]) .card,:root:not([data-lg="off"]) .tile{transition:transform .2s ease}
+@media (hover:none){:root:not([data-lg="off"]) .tile:hover{transform:none}}
+/* mode léger (PC lent) : aucun flou */
+:root[data-lgq="lite"] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root[data-lgq="lite"]{--lg-tint:color-mix(in srgb,var(--panel) 88%,transparent)}
+/* titres : une seule animation légère, jamais rejouée au re-rendu */
+@keyframes dhIn2{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
+@keyframes dhSweep{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:no-preference){
+.dh-w{animation:dhIn2 .45s cubic-bezier(.2,.8,.2,1) both,dhSweep 1.6s ease-out .4s 1 both!important;animation-delay:calc(var(--i)*45ms),.4s!important}
+.dh-live{animation:dhIn2 .5s .3s both!important}
+.dh-live .d{animation:none!important}
+}
+.dh-still .dh-w,.dh-live.dh-still{animation:none!important}
+.dh-w{will-change:auto}
+/* connexion : moins de repaints */
+.auth .lg-wrap.split::before{filter:none!important}
+.auth .lg-go{animation:none!important;background-image:none!important}
+.auth .lg-logo{animation:none!important}
+:root:not([data-lg="off"]) .auth .split .lg-card{-webkit-backdrop-filter:blur(18px) saturate(150%)!important;backdrop-filter:blur(18px) saturate(150%)!important}
+:root:not([data-lg="off"]) .auth :is(.lg-in,.lg-sec){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root[data-lgq="lite"] .auth .lg-art *,:root[data-lgq="lite"] .auth .lg-chip{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<script>
+/* Mode léger automatique si le PC est modeste ou si le défilement saccade */
+(function(){
+ var de=document.documentElement;
+ if((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4)de.setAttribute('data-lgq','lite');
+ var n=0,bad=0,t0=0;
+ function f(t){if(t0){n++;if(t-t0>34)bad++}t0=t;if(n<120)requestAnimationFrame(f);else if(bad/n>.25)de.setAttribute('data-lgq','lite')}
+ addEventListener('scroll',function(){requestAnimationFrame(f)},{once:true,capture:true,passive:true});
 })();
 </script>
